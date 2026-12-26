@@ -52,3 +52,10 @@ ENV/
 # ===========================
 tech-challenge-diabetes/reports/resultados.json
 tech-challenge-diabetes/reports/*.joblib
+
+# ===========================
+# Fase 2: logs e testes rápidos do algoritmo genético
+# ===========================
+tech-challenge-diabetes/reports/logs/
+tech-challenge-diabetes/reports/experimentos/*_rapido_*.json
+.pytest_cache/

@@ -93,6 +93,66 @@ tech-challenge-diabetes/
 
 As figuras em `reports/figures/` são regeneradas a cada execução do notebook. Os arquivos `reports/resultados.json` e `reports/modelo_final.joblib` são criados ao rodar `python -m src.train` e não são versionados.
 
+## Fase 2: otimização por algoritmo genético
+
+O algoritmo genético (AG) busca os hiperparâmetros de cada modelo e, no XGBoost, também quais das 21 perguntas manter no questionário.
+
+- [O que foi feito e por quê](docs/fase2-decisoes.md)
+- [Plano de execução até a entrega](docs/fase2-plano.md)
+
+### Preparar o ambiente (Python 3.12)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate          # Linux/macOS: source .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest
+```
+
+### Executar
+
+```bash
+python -m src.otimizar --config rapido                     # teste curto, 20 avaliações
+python -m src.otimizar --config equilibrado                # experimento completo
+python -m src.otimizar --config aleatoria                  # referência: busca aleatória
+python -m src.otimizar --modelo random_forest --config equilibrado
+```
+
+Cada execução grava o experimento em `reports/experimentos/` e o log, com uma linha JSON por evento, em `reports/logs/`. Os logs e os testes `rapido` não são versionados.
+
+### Experimentos
+
+Todos usam 200 avaliações, para que a comparação seja justa.
+
+| Configuração | População | Mutação | Cruzamento | Ideia |
+|---|---|---|---|---|
+| `refinamento` | 10 | 5% | 90% | Muitas gerações, refina as boas soluções |
+| `equilibrado` | 20 | 15% | 90% | Meio-termo |
+| `exploracao` | 40 | 30% | 70% | Mais diversidade, poucas gerações |
+| `aleatoria` | — | — | — | Sorteio independente, sem evolução |
+
+### Decisões
+
+- **Codificação:** cada hiperparâmetro é um gene entre 0 e 1, convertido para a escala real só na avaliação. As perguntas são um vetor de liga/desliga, com no mínimo 5 ligadas.
+- **Operadores:** seleção por torneio, cruzamento por média ponderada (hiperparâmetros) e uniforme (perguntas), mutação gaussiana e de troca, com elitismo.
+- **Fitness:** `PR-AUC média (3 dobras) − 0,01 × perguntas usadas / 21`. Retirar uma pergunta compensa se a PR-AUC cair menos de 0,0005.
+- **Dados:** a busca usa só o treino; a validação define o limiar e compara com a Fase 1. O teste fica reservado para a comparação final.
+
+### Código
+
+```
+src/
+├── otimizar.py            # linha de comando dos experimentos
+├── logs.py                # logging no terminal e em JSON
+└── genetico/
+    ├── genes.py           # codificação e decodificação
+    ├── operadores.py      # seleção, cruzamento e mutação
+    ├── algoritmo.py       # laço evolutivo e busca aleatória
+    ├── modelos.py         # espaço de busca e referência da Fase 1
+    └── fitness.py         # função fitness
+tests/                     # testes automatizados (pytest)
+```
+
 ## Equipe
 
 | Nome | RM |
