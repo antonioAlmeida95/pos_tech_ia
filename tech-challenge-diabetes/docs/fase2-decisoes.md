@@ -1,6 +1,6 @@
 # Fase 2: o que foi feito e por quê
 
-Situação em 26/12/2026. O algoritmo genético (AG) roda do início ao fim e os dois primeiros experimentos estão salvos. O que falta está no [plano de execução](fase2-plano.md).
+Situação em 26/12/2026. O algoritmo genético (AG) roda do início ao fim e os dois primeiros experimentos estão salvos. A estrutura das explicações com LLM está pronta e testada, mas ainda não foi usada com uma LLM real. O que falta está no [plano de execução](fase2-plano.md).
 
 **Resultado até aqui:** o AG reduziu o questionário de 21 para 15 perguntas, com o mesmo desempenho da Fase 1 na validação. O resultado vem de uma única semente e ainda precisa ser repetido.
 
@@ -140,6 +140,18 @@ XGBoost, semente 42, medido na validação (34.467 pacientes):
 
 **Perguntas retiradas pelo AG:** `Smoker`, `Fruits`, `Veggies`, `AnyHealthcare`, `Income` e `MentHlth`.
 
+### Como os experimentos são comparados
+
+Arquivo: `src/comparar.py`. O resultado fica em [`reports/comparacao_ag.md`](../reports/comparacao_ag.md) e pode ser refeito a qualquer momento.
+
+| Decisão | Motivo |
+|---|---|
+| Média e desvio padrão entre sementes | Uma única execução pode ter sido sorte |
+| AG e busca aleatória comparados na mesma semente, com número de vitórias | Mostra se a vantagem se repete. Com 3 sementes, é uma tendência, e não um teste estatístico |
+| Execuções com orçamento, penalidade ou amostra diferentes são recusadas | A comparação só é justa nas mesmas condições |
+| Lista das execuções que faltam no topo do relatório | Evita tirar conclusões de um resultado parcial |
+| Contagem de quantas execuções mantiveram cada pergunta | Mostra quais perguntas são estáveis e quais saíram por acaso |
+
 ### Como interpretar
 
 - **O ganho vem quase todo do questionário menor.** Dos 0,0029 de melhora no fitness em relação à Fase 1, a PR-AUC responde por menos de 0,0001.
@@ -163,12 +175,14 @@ Cada geração é registrada no terminal, em formato legível, e em `reports/log
 
 ## 12. Testes automatizados
 
-São 29 testes, executados com `pytest` em menos de 10 segundos.
+São 73 testes, executados com `pytest` em menos de 10 segundos, sem internet nem chave de acesso.
 
 | Arquivo | O que verifica |
 |---|---|
 | `tests/test_genetico.py` | Codificação, operadores e laço evolutivo, incluindo um problema de ótimo conhecido, o orçamento exato e a repetição com a mesma semente |
 | `tests/test_modelos.py` | Pré-processamento, separação dos dados, fitness, os três modelos, logging e um experimento completo |
+| `tests/test_comparar.py` | Médias, comparação por semente, escolha do candidato, execuções faltantes e geração do relatório |
+| `tests/test_explicacao.py` | Entrada da LLM, igualdade com o SHAP, verificação das respostas, prompts, nova tentativa, texto padrão e erros do provedor |
 
 **Por que dados sintéticos:** os testes ficam rápidos e não dependem do CSV. Uma falha aponta para o código, não para os dados.
 
@@ -179,3 +193,77 @@ São 29 testes, executados com `pytest` em menos de 10 segundos.
 **Decisão:** `venv` com `requirements-dev.txt`, em vez de Poetry ou Pipenv.
 
 **Motivo:** o enunciado aceita os três. A Fase 1 já usa `requirements.txt`, inclusive no Docker, e trocar de ferramenta não traria ganho no prazo.
+
+As explicações com LLM acrescentaram duas dependências a `requirements.txt`: `pydantic`, para validar os formatos, e `httpx`, para chamar a API.
+
+## 14. Explicações com LLM
+
+Pasta: `src/explicacao/`
+
+**Princípio:** o código calcula e a LLM apenas explica. Ela recebe a decisão pronta e nunca vê o modelo nem as respostas que não pesaram no resultado.
+
+```
+paciente → Triagem (score, limiar, SHAP) → entrada em português → LLM
+                                                                   ↓
+                          explicação ← aprovada? ← verificação automática
+                                           ↓ não
+                              1 nova tentativa → texto padrão
+```
+
+### O que a LLM recebe (`entrada.py` e `rotulos.py`)
+
+| Decisão | Motivo |
+|---|---|
+| Valores traduzidos: `Age = 9` vira "60 a 64 anos" | Sem isso, a LLM teria de adivinhar os códigos do dataset |
+| No máximo 5 fatores que aumentam e 3 que reduzem o score, cada um com ao menos 3% do peso total | O médico precisa do essencial, e fatores mínimos convidam a LLM a dar importância ao que não tem |
+| Peso em palavras (forte, moderado, leve), e não o valor SHAP | O número não tem significado clínico, e a LLM poderia apresentá-lo como porcentagem de risco |
+| Observação nos fatores fáceis de interpretar errado | O álcool aparece como redutor, mas não protege. Não ter feito exame de colesterol reduz o score, mas essa pessoa pode ter a doença sem saber |
+| Aviso de caso limítrofe, a menos de 0,05 do limiar | Nesses casos, uma resposta diferente poderia mudar a decisão |
+| SHAP calculado pelo próprio XGBoost | Dá os mesmos valores da biblioteca `shap`, conferidos em teste, e dispensa carregá-la na API |
+
+Os cortes de peso (15% para forte, 7% para moderado e 3% de mínimo) e a margem de 0,05 são escolhas nossas, que o grupo pode ajustar.
+
+### Prompts (`prompts.py`)
+
+| Versão | Conteúdo | O que permite medir |
+|---|---|---|
+| `v1` | Tarefa e formato | Ponto de partida |
+| `v2` | `v1` + público e 8 regras clínicas | Efeito das regras |
+| `v3` | `v2` + um exemplo resolvido | Efeito do exemplo |
+
+**Motivo:** cada versão acrescenta uma técnica à anterior, então a diferença nas notas mostra o efeito dela. Enquanto não houver avaliação, a versão padrão é a `v2`.
+
+As instruções vão separadas dos dados do paciente, em mensagens diferentes. Assim os dados não se misturam às regras.
+
+### Verificação automática (`saida.py`)
+
+Uma resposta só é aceita se passar em todas as regras:
+
+- Segue o formato JSON combinado.
+- Só cita fatores da entrada, do lado certo, e não omite o principal.
+- Só cita números que estão na entrada.
+- Não fala em probabilidade, não afirma diagnóstico e não prescreve.
+
+**Motivo:** pedir no prompt não garante o comportamento. Se a resposta for reprovada, a LLM recebe os motivos e tem mais uma chance. Se falhar de novo ou estiver fora do ar, o médico recebe um texto montado por código.
+
+**Limites:** as expressões proibidas são uma lista e não cobrem todas as formas de dizer a mesma coisa. Também pode haver reprovação indevida, como em "não confirma que o paciente tem diabetes". Por isso a avaliação humana continua necessária.
+
+**O aviso de que não é um diagnóstico é escrito pelo código**, e não pela LLM, para nunca faltar nem mudar de sentido.
+
+### Escolha do provedor (`cliente.py`)
+
+**Decisão:** um cliente no formato de API da OpenAI, configurado por variáveis de ambiente.
+
+**Motivo:** vários provedores pagos e servidores locais, como o Ollama, aceitam esse formato. O grupo pode decidir depois, e até comparar os dois tipos, sem mudar o código. Um provedor sem esse formato exigiria apenas outra classe com o método `completar`.
+
+### Privacidade
+
+- O log registra origem, tempo e motivos de reprovação, mas não as respostas do paciente nem o texto completo. Um motivo pode citar um trecho curto ou o código de um fator.
+- A chave de acesso não aparece em mensagens de erro, e `.env` está no `.gitignore`.
+- Os dados são públicos e anônimos. Com pacientes reais, enviar respostas a um provedor externo exigiria análise da LGPD.
+
+### O que ainda não foi feito
+
+1. Nenhuma LLM real foi consultada. Os testes usam respostas simuladas.
+2. Falta o resumo dos resultados gerais do modelo para a gestão médica.
+3. As explicações só funcionam com o XGBoost, que é o modelo final.

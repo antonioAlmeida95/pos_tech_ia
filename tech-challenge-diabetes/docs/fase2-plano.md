@@ -2,16 +2,18 @@
 
 Atualizado em 26/12/2026. **Entrega em 19/01/2027, com envio planejado para 18/01.** O que já foi feito está em [decisões da Fase 2](fase2-decisoes.md).
 
-O AG ficou pronto antes do previsto (05/01). A folga vai para a repetição dos experimentos e para a LLM.
+O AG ficou pronto antes do previsto (05/01), e a estrutura da LLM também está adiantada. A folga vai para a repetição dos experimentos e para a avaliação das explicações.
+
+**O que trava o andamento:** escolher a LLM (etapa 0) e rodar os experimentos restantes (etapa 1).
 
 ## Resumo
 
 | # | Etapa | Período | Depende de | Situação |
 |---|---|---|---|---|
-| 0 | Revisão e decisões do grupo | 26/12 a 29/12 | — | A fazer |
+| 0 | Revisão e decisões do grupo | 26/12 a 29/12 | — | Em andamento |
 | 1 | Experimentos do AG | 27/12 a 02/01 | 0 | 2 de 14 execuções |
 | 2 | Comparação final no teste | 03/01 a 05/01 | 1 | A fazer |
-| 3 | Explicações com LLM | 29/12 a 07/01 | Escolha da LLM | A fazer |
+| 3 | Explicações com LLM | 26/12 a 07/01 | Escolha da LLM | Estrutura pronta, falta a LLM real |
 | 4 | Avaliação das explicações | 08/01 a 10/01 | 2 e 3 | A fazer |
 | 5 | API, Docker e monitoramento | 05/01 a 11/01 | 2 e 3 | A fazer |
 | 6 | Relatório e diagrama | 02/01 a 14/01 | Resultados de cada etapa | A fazer |
@@ -22,7 +24,8 @@ As etapas 1 e 3 podem andar ao mesmo tempo: a LLM começa com o modelo da Fase 1
 
 ## Etapa 0: revisão e decisões (26/12 a 29/12)
 
-- [ ] Revisar o código do AG, rodar `pytest` e fazer o commit na branch `feature/202612/fase-dois`.
+- [x] Fazer o commit do AG na branch `feature/202612/fase-dois`.
+- [ ] Revisar o código do AG e das explicações e rodar `pytest` em cada máquina.
 - [ ] Escolher a LLM.
 - [ ] Perguntar ao professor sobre a escalabilidade automática. O enunciado a exige no Projeto 1, mas trata a nuvem como opcional.
 - [ ] Definir quem assume cada etapa.
@@ -34,7 +37,7 @@ As etapas 1 e 3 podem andar ao mesmo tempo: a LLM começa com o modelo da Fase 1
 | A favor | Mais simples de integrar, não exige máquina potente | Sem custo por uso, nada sai da máquina |
 | Contra | Custo por uso e chave de acesso para gerenciar | Exige mais memória e pode escrever pior em português |
 
-**Recomendação:** API paga, pelo prazo. O código usará uma interface única, então trocar depois não afeta o restante.
+**Recomendação:** API paga, pelo prazo. O código aceita as duas opções por configuração, então dá para trocar depois. A API paga precisa oferecer o formato da OpenAI; confirmem na documentação do provedor.
 
 **Pronto quando:** o código está no repositório e as três decisões estão registradas.
 
@@ -42,7 +45,8 @@ As etapas 1 e 3 podem andar ao mesmo tempo: a LLM começa com o modelo da Fase 1
 
 - [ ] Completar o XGBoost: 4 configurações × 3 sementes = 12 execuções, das quais 2 já estão feitas.
 - [ ] Rodar Random Forest e Regressão Logística com `equilibrado`, uma vez cada.
-- [ ] Criar `src/comparar.py`, que lê os JSON e gera tabela, média, variação e curvas de evolução.
+- [x] Criar `src/comparar.py`, que lê os JSON e gera tabela, média, variação e curvas de evolução.
+- [ ] Rodar `python -m src.comparar` ao final e versionar `reports/comparacao_ag.md` e as figuras.
 
 ```powershell
 # PowerShell, dentro de tech-challenge-diabetes e com o ambiente ativado
@@ -59,7 +63,9 @@ python -m src.otimizar --modelo random_forest --config equilibrado
 
 **Tempo:** cada execução do XGBoost levou cerca de 14 minutos com 2 núcleos. As 10 restantes somam cerca de 2h20 nesse ritmo. O tempo da Random Forest não foi medido: rodem antes com `--config rapido` e, se for lento demais, usem `--amostra 0.3`.
 
-**Pronto quando:** os 14 JSON estão versionados e a tabela mostra média e variação por configuração.
+Se usarem `--amostra`, usem o mesmo valor em todas as execuções daquele modelo. O `comparar.py` recusa misturar condições diferentes.
+
+**Pronto quando:** os 14 JSON estão versionados e `reports/comparacao_ag.md` não lista execuções faltando.
 
 ## Etapa 2: comparação final no teste (03/01 a 05/01)
 
@@ -72,23 +78,27 @@ python -m src.otimizar --modelo random_forest --config equilibrado
 
 **Pronto quando:** há uma tabela Fase 1 × otimizado com desempenho, perguntas e subgrupos.
 
-## Etapa 3: explicações com LLM (29/12 a 07/01)
+## Etapa 3: explicações com LLM (26/12 a 07/01)
 
-Estrutura proposta em `src/explicacao/`:
+Estrutura criada em `src/explicacao/`, com os motivos em [decisões](fase2-decisoes.md#14-explicações-com-llm):
 
 | Arquivo | Função |
 |---|---|
-| `entrada.py` | Monta os dados do paciente: score, limiar, decisão e principais fatores do SHAP, com nomes em português |
-| `prompts.py` | Versões do prompt, identificadas |
-| `cliente.py` | Interface única para a LLM |
-| `saida.py` | Valida o formato da resposta |
-| `gerar.py` | Junta as partes e devolve um texto padrão se a LLM falhar |
+| `rotulos.py` | Traduz perguntas e respostas para o português |
+| `entrada.py` | Calcula score, decisão e principais fatores do SHAP |
+| `prompts.py` | As 3 versões do prompt |
+| `cliente.py` | Acesso à LLM, paga ou local |
+| `saida.py` | Formato da resposta, verificação automática e texto padrão |
+| `gerar.py` | Junta as partes e oferece a linha de comando |
 
-- [ ] Montar a entrada e testá-la com pacientes reais da base.
-- [ ] Escrever 3 prompts: instrução direta, com regras clínicas e com exemplos.
-- [ ] Definir a saída: resumo, fatores que aumentam o score, fatores que reduzem, próximo passo sugerido e aviso.
+- [x] Montar a entrada e testá-la com pacientes reais da base.
+- [x] Escrever 3 prompts: instrução direta, com regras clínicas e com exemplo.
+- [x] Definir a saída: resumo, fatores que aumentam o score, fatores que reduzem, próximo passo sugerido e aviso.
+- [x] Verificar por código fatores, números, diagnóstico e prescrição.
+- [x] Testar com um cliente falso, para o `pytest` não depender de internet nem de chave.
+- [ ] Configurar a LLM escolhida e gerar explicações para os perfis `alto`, `limiar` e `baixo`.
+- [ ] Ajustar prompts e verificação conforme os erros reais, **antes** de separar os 30 casos da etapa 4.
 - [ ] Gerar um resumo dos resultados gerais do modelo para a gestão médica.
-- [ ] Testar com um cliente falso, para o `pytest` não depender de internet nem de chave.
 
 **Regras para a LLM:**
 
@@ -100,13 +110,20 @@ Estrutura proposta em `src/explicacao/`:
 
 A chave de acesso fica em variável de ambiente, nunca no repositório.
 
-**Pronto quando:** um comando gera a explicação de um paciente da base, no formato definido.
+```powershell
+$env:LLM_URL = "http://localhost:11434/v1"    # Ollama; na API paga, o endereço do provedor
+$env:LLM_MODELO = "nome-do-modelo"
+$env:LLM_CHAVE = "sua-chave"                   # só para API paga
+python -m src.explicacao.gerar --perfil alto --prompt v2
+```
+
+**Pronto quando:** os três perfis recebem explicações escritas pela LLM (`origem: llm`) com cada um dos prompts.
 
 ## Etapa 4: avaliação das explicações (08/01 a 10/01)
 
 - [ ] Separar 30 pacientes: 10 de score alto, 10 próximos do limiar e 10 de score baixo, incluindo erros do modelo.
 - [ ] Gerar as explicações dos 3 prompts, somando 90 textos.
-- [ ] Verificar por código se os fatores e valores citados estão na entrada.
+- [ ] Registrar quantas respostas passaram na verificação automática na primeira tentativa. Avaliar também as reprovadas, para não comparar só os acertos.
 - [ ] Dar notas de 1 a 5, com duas pessoas avaliando sem saber qual foi o prompt.
 
 | Critério | Pergunta |

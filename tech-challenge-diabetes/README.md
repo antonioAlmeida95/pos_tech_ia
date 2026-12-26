@@ -116,9 +116,10 @@ python -m src.otimizar --config rapido                     # teste curto, 20 ava
 python -m src.otimizar --config equilibrado                # experimento completo
 python -m src.otimizar --config aleatoria                  # referência: busca aleatória
 python -m src.otimizar --modelo random_forest --config equilibrado
+python -m src.comparar                                     # tabelas e gráficos dos experimentos
 ```
 
-Cada execução grava o experimento em `reports/experimentos/` e o log, com uma linha JSON por evento, em `reports/logs/`. Os logs e os testes `rapido` não são versionados.
+Cada execução grava o experimento em `reports/experimentos/` e o log, com uma linha JSON por evento, em `reports/logs/`. Os logs e os testes `rapido` não são versionados. A comparação fica em [`reports/comparacao_ag.md`](reports/comparacao_ag.md).
 
 ### Experimentos
 
@@ -138,18 +139,46 @@ Todos usam 200 avaliações, para que a comparação seja justa.
 - **Fitness:** `PR-AUC média (3 dobras) − 0,01 × perguntas usadas / 21`. Retirar uma pergunta compensa se a PR-AUC cair menos de 0,0005.
 - **Dados:** a busca usa só o treino; a validação define o limiar e compara com a Fase 1. O teste fica reservado para a comparação final.
 
+### Explicações com LLM
+
+Transforma o resultado de uma triagem em um texto curto para o médico, a partir dos fatores do SHAP.
+
+```bash
+python -m src.explicacao.gerar --mostrar-prompt            # mostra o que seria enviado
+python -m src.explicacao.gerar --perfil limiar             # perfis: alto, limiar ou baixo
+python -m src.explicacao.gerar --indice 10 --prompt v3     # um paciente específico
+```
+
+A LLM é configurada por variáveis de ambiente e pode ser paga ou local, desde que aceite o formato de API da OpenAI:
+
+| Variável | Conteúdo |
+|---|---|
+| `LLM_URL` | Endereço base, por exemplo `http://localhost:11434/v1` para o Ollama |
+| `LLM_MODELO` | Nome do modelo |
+| `LLM_CHAVE` | Chave de acesso, dispensável em servidores locais. Nunca a coloque no repositório |
+
+Cada resposta passa por uma verificação automática. Se a LLM falhar, for reprovada ou não estiver configurada, o sistema usa um texto padrão.
+
 ### Código
 
 ```
 src/
 ├── otimizar.py            # linha de comando dos experimentos
+├── comparar.py            # tabelas e gráficos dos experimentos
 ├── logs.py                # logging no terminal e em JSON
-└── genetico/
-    ├── genes.py           # codificação e decodificação
-    ├── operadores.py      # seleção, cruzamento e mutação
-    ├── algoritmo.py       # laço evolutivo e busca aleatória
-    ├── modelos.py         # espaço de busca e referência da Fase 1
-    └── fitness.py         # função fitness
+├── genetico/
+│   ├── genes.py           # codificação e decodificação
+│   ├── operadores.py      # seleção, cruzamento e mutação
+│   ├── algoritmo.py       # laço evolutivo e busca aleatória
+│   ├── modelos.py         # espaço de busca e referência da Fase 1
+│   └── fitness.py         # função fitness
+└── explicacao/
+    ├── rotulos.py         # perguntas e respostas em português
+    ├── entrada.py         # score, decisão e fatores do SHAP
+    ├── prompts.py         # três versões do prompt
+    ├── cliente.py         # acesso à LLM
+    ├── saida.py           # formato, verificação e texto padrão
+    └── gerar.py           # linha de comando
 tests/                     # testes automatizados (pytest)
 ```
 

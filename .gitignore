@@ -59,3 +59,6 @@ tech-challenge-diabetes/reports/*.joblib
 tech-challenge-diabetes/reports/logs/
 tech-challenge-diabetes/reports/experimentos/*_rapido_*.json
 .pytest_cache/
+
+# Chaves de acesso
+.env
