@@ -2,9 +2,18 @@
 
 Gerado por `python -m src.comparar`. Não edite à mão: o arquivo é refeito a cada execução.
 
-**Resultado parcial: falta 1 de 14 execuções planejadas.** `random_forest` `equilibrado` s42.
-
 Valores em média ± desvio padrão entre sementes; sem desvio quando há uma só. As métricas de validação usam o limiar de recall de 90%. O conjunto de teste não foi usado.
+
+## random_forest
+
+Orçamento de 200 avaliações por execução.
+
+| Configuração | Sementes | Fitness | PR-AUC (CV) | Perguntas | PR-AUC (val.) | Precisão (val., %) | Alarmes falsos por 1.000 |
+|---|---|---|---|---|---|---|---|
+| Fase 1 | — | 0,4192 | 0,4292 | 21 | 0,4388 | 26,4 | 382 |
+| `equilibrado` | 1 | 0,4206 | 0,4306 | 21,0 | 0,4406 | 26,3 | 384 |
+
+![Evolução do fitness de random_forest](figures/fase2_evolucao_random_forest.png)
 
 ## regressao_logistica
 
@@ -45,7 +54,7 @@ Com até 3 sementes, isto indica uma tendência e não é um teste estatístico.
 
 ## Candidato a modelo final
 
-Critério: maior fitness entre as execuções do AG no XGBoost feitas até agora.
+Critério: maior fitness entre as execuções do AG no XGBoost.
 
 - **Execução:** `refinamento`, semente 2
 - **Fitness:** 0,4274
@@ -63,6 +72,7 @@ Perguntas mantidas em todas as execuções são as mais estáveis. Uma pergunta 
 
 | Modelo | Configuração | Semente | Fitness | PR-AUC (CV) | Perguntas | PR-AUC (val.) | Minutos |
 |---|---|---|---|---|---|---|---|
+| random_forest | `equilibrado` | 42 | 0,4206 | 0,4306 | 21 | 0,4406 | 17,4 |
 | regressao_logistica | `equilibrado` | 42 | 0,4029 | 0,4129 | 21 | 0,4265 | 1,9 |
 | xgboost | `refinamento` | 1 | 0,4271 | 0,4338 | 14 | 0,4448 | 5,3 |
 | xgboost | `refinamento` | 2 | 0,4274 | 0,4341 | 14 | 0,4442 | 8,6 |

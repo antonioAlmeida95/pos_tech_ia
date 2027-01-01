@@ -1,6 +1,6 @@
 # Fase 2: o que foi feito e por quê
 
-Situação em 01/01/2027. Os experimentos do algoritmo genético (AG) estão quase completos: 13 de 14, faltando a Random Forest. As explicações com LLM passaram pelo teste inicial com o Llama. O que falta está no [plano de execução](fase2-plano.md).
+Situação em 01/01/2027. Os 14 experimentos planejados do algoritmo genético (AG) estão completos. As explicações com LLM passaram pelo teste inicial com o Llama. O que falta está no [plano de execução](fase2-plano.md).
 
 **Algoritmo escolhido:** AG geracional com elitismo e codificação mista (real e binária). O motivo está na [seção 4](#4-algoritmo-genético-escolhido).
 
@@ -148,6 +148,20 @@ fitness = PR-AUC média em 3 dobras − 0,01 × (perguntas usadas / 21)
 
 **Motivo:** o AG testa centenas de candidatos. Se visse o teste, escolheria o que se ajusta a ele por acaso, e o resultado final seria otimista.
 
+### Comparação final
+
+Arquivo: `src/comparacao_final.py`
+
+| Decisão | Motivo |
+|---|---|
+| Por padrão, só ensaia na validação. O teste exige a opção `--abrir-teste` | Ninguém abre o teste por engano |
+| Só pode ser aberto uma vez, com todos os experimentos prontos | Impede escolher ou ajustar o modelo depois de ver o resultado |
+| Os três modelos são comparados, original e otimizado | O enunciado pede a comparação com os modelos originais |
+| Intervalo de 95% das diferenças, reamostrando os mesmos pacientes | Mostra se uma diferença pequena pode ser acaso |
+| Recall por sexo e renda nas duas versões | Mostra se retirar perguntas prejudicou algum grupo |
+
+O teste já foi usado na Fase 1, para medir o modelo original. Ele não participou de nenhuma decisão da Fase 2.
+
 ## 9. Busca aleatória como referência
 
 Arquivo: `src/genetico/algoritmo.py`
@@ -185,7 +199,16 @@ XGBoost, média ± desvio padrão de 3 sementes:
 
 **AG contra busca aleatória, na mesma semente:** `refinamento` venceu 3 de 3, `equilibrado` venceu 3 de 3 com margem menor, e `exploracao` perdeu as 3.
 
-**Regressão Logística** (1 semente, sem seleção de perguntas): o fitness foi de 0,4019 para 0,4029, e os alarmes falsos, de 386 para 390. Não houve ganho prático.
+**Outros modelos**, com 1 semente de `equilibrado` e sem seleção de perguntas:
+
+| Modelo | Versão | Fitness | PR-AUC (validação) | Alarmes falsos por 1.000 |
+|---|---|---|---|---|
+| Random Forest | Fase 1 | 0,4192 | 0,4388 | 382 |
+| Random Forest | Otimizada | 0,4206 | 0,4406 | 384 |
+| Regressão Logística | Fase 1 | 0,4019 | 0,4256 | 386 |
+| Regressão Logística | Otimizada | 0,4029 | 0,4265 | 390 |
+
+Não houve ganho prático em nenhum dos dois. O XGBoost continua sendo o melhor dos três, mesmo com menos perguntas.
 
 ### Candidato a modelo final
 
@@ -233,13 +256,14 @@ Cada geração é registrada no terminal, em formato legível, e em `reports/log
 
 ## 13. Testes automatizados
 
-São 132 testes, executados com `pytest` em menos de 10 segundos, sem internet nem chave de acesso.
+São 138 testes, executados com `pytest` em menos de 10 segundos, sem internet nem chave de acesso.
 
 | Arquivo | O que verifica |
 |---|---|
 | `tests/test_genetico.py` | Codificação, operadores e laço evolutivo, incluindo um problema de ótimo conhecido, o orçamento exato e a repetição com a mesma semente |
 | `tests/test_modelos.py` | Pré-processamento, separação dos dados, fitness, os três modelos, logging e um experimento completo |
 | `tests/test_comparar.py` | Médias, comparação por semente, escolha do candidato, execuções faltantes e geração do relatório |
+| `tests/test_comparacao_final.py` | Ensaio sem usar o teste, abertura única, modelo salvo e intervalos das diferenças |
 | `tests/test_explicacao.py` | Entrada da LLM, igualdade com o SHAP, verificação das respostas, prompts, nova tentativa e texto padrão |
 | `tests/test_adapters.py` | Pedido e resposta de cada LLM, erros do provedor, novas tentativas e proteção da chave |
 | `tests/test_avaliar_llm.py` | Sorteio dos pacientes, retomada, planilha sem identificação, notas e relatório |

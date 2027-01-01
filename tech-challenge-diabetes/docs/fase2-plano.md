@@ -4,14 +4,14 @@ Atualizado em 01/01/2027. **Entrega em 19/01/2027, com envio planejado para 18/0
 
 O AG ficou pronto antes do previsto (05/01), e a estrutura da LLM também está adiantada. A folga vai para a avaliação das explicações.
 
-**O que trava o andamento:** rodar a Random Forest (etapa 1), confirmar o critério do modelo final (etapa 2) e fazer o teste inicial do GPT e do Claude (etapa 3).
+**O que trava o andamento:** confirmar o critério do modelo final (etapa 2) e fazer o teste inicial do GPT e do Claude (etapa 3).
 
 ## Resumo
 
 | # | Etapa | Período | Depende de | Situação |
 |---|---|---|---|---|
 | 0 | Revisão e decisões do grupo | 26/12 a 29/12 | — | Em andamento |
-| 1 | Experimentos do AG | 27/12 a 02/01 | 0 | 13 de 14 execuções |
+| 1 | Experimentos do AG | 27/12 a 02/01 | 0 | Concluída em 01/01 |
 | 2 | Comparação final no teste | 03/01 a 05/01 | 1 | A fazer |
 | 3 | Explicações com LLM | 26/12 a 07/01 | — | Teste inicial do Llama feito, faltam GPT e Claude |
 | 4 | Avaliação das explicações | 08/01 a 10/01 | 2 e 3 | A fazer |
@@ -40,9 +40,9 @@ O grupo vai comparar Llama, GPT e Claude e escolher pelo resultado. Cada integra
 
 - [x] Completar o XGBoost: 4 configurações × 3 sementes = 12 execuções.
 - [x] Rodar a Regressão Logística com `equilibrado`.
-- [ ] Rodar a Random Forest com `equilibrado`.
+- [x] Rodar a Random Forest com `equilibrado`.
 - [x] Criar `src/comparar.py`, que lê os JSON e gera tabela, média, variação e curvas de evolução.
-- [ ] Rodar `python -m src.comparar` ao final e versionar `reports/comparacao_ag.md` e as figuras.
+- [x] Rodar `python -m src.comparar` ao final e versionar `reports/comparacao_ag.md` e as figuras.
 
 ```powershell
 # PowerShell, dentro de tech-challenge-diabetes e com o ambiente ativado
@@ -57,7 +57,7 @@ python -m src.otimizar --modelo regressao_logistica --config equilibrado
 python -m src.otimizar --modelo random_forest --config equilibrado
 ```
 
-**Tempo medido** em um Ryzen 7 5800X: de 5 a 9 minutos por execução do XGBoost e 2 minutos na Regressão Logística. Pelo teste `rapido`, a Random Forest deve levar cerca de 25 minutos.
+**Tempo medido** em um Ryzen 7 5800X: de 5 a 9 minutos por execução do XGBoost, 2 minutos na Regressão Logística e 17 minutos na Random Forest.
 
 Se usarem `--amostra`, usem o mesmo valor em todas as execuções daquele modelo. O `comparar.py` recusa misturar condições diferentes.
 
@@ -66,9 +66,15 @@ Se usarem `--amostra`, usem o mesmo valor em todas as execuções daquele modelo
 ## Etapa 2: comparação final no teste (03/01 a 05/01)
 
 - [ ] Confirmar o critério de escolha **antes** de abrir o teste. Proposta: maior fitness entre todas as execuções do AG no XGBoost. Por ela, o candidato é o `refinamento` com semente 2, de 14 perguntas.
-- [ ] Treinar o modelo escolhido, definir o limiar na validação e medir no teste uma única vez, ao lado do modelo da Fase 1.
-- [ ] Medir o recall por sexo e renda com `metricas_por_subgrupo`, nos dois modelos.
-- [ ] Salvar modelo, limiar e lista de perguntas em um arquivo.
+- [x] Criar `src/comparacao_final.py` e ensaiar na validação.
+- [ ] Abrir o teste, uma única vez, e versionar `reports/comparacao_final.md` e `.json`.
+
+```powershell
+python -m src.comparacao_final                  # ensaio, quantas vezes quiser: não usa o teste
+python -m src.comparacao_final --abrir-teste    # definitivo, só depois de o grupo confirmar o critério
+```
+
+O modo definitivo treina os modelos, define o limiar na validação, mede no teste e compara o recall por sexo e renda. Também salva o modelo final em `reports/modelo_fase2.joblib`, que não é versionado. Ele se recusa a rodar se faltar algum experimento ou se o teste já tiver sido aberto.
 
 **Atenção:** se o resultado no teste decepcionar, ele é relatado como está. Voltar a ajustar o modelo depois de ver o teste invalida a comparação.
 

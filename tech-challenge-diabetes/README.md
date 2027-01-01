@@ -118,6 +118,7 @@ python -m src.otimizar --config equilibrado                # experimento complet
 python -m src.otimizar --config aleatoria                  # referência: busca aleatória
 python -m src.otimizar --modelo random_forest --config equilibrado
 python -m src.comparar                                     # tabelas e gráficos dos experimentos
+python -m src.comparacao_final                             # ensaio da comparação final, na validação
 ```
 
 Cada execução grava o experimento em `reports/experimentos/` e o log, com uma linha JSON por evento, em `reports/logs/`. Os logs e os testes `rapido` não são versionados. A comparação fica em [`reports/comparacao_ag.md`](reports/comparacao_ag.md).
@@ -169,6 +170,7 @@ Cada resposta passa por uma verificação automática. Se a LLM falhar, for repr
 src/
 ├── otimizar.py            # linha de comando dos experimentos
 ├── comparar.py            # tabelas e gráficos dos experimentos
+├── comparacao_final.py    # Fase 1 × otimizados, no conjunto de teste
 ├── avaliar_llm.py         # comparação entre as LLMs
 ├── logs.py                # logging no terminal e em JSON
 ├── genetico/
