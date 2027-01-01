@@ -1,7 +1,6 @@
 """Testes das explicações, sem internet nem chave de acesso."""
 import json
 
-import httpx
 import numpy as np
 import pandas as pd
 import pytest
@@ -10,10 +9,10 @@ from xgboost import XGBClassifier
 
 from src.config import FEATURES
 from src.explicacao import gerar
-from src.explicacao.cliente import ClienteHTTP, ErroLLM
+from src.explicacao.adapters import ErroLLM, Resposta
 from src.explicacao.entrada import Triagem
-from src.explicacao.prompts import EXEMPLO_ENTRADA, EXEMPLO_SAIDA, PROMPTS, montar_mensagens
-from src.explicacao.rotulos import CATEGORIAS, NOMES, descrever
+from src.explicacao.prompts import EXEMPLO_ENTRADA, EXEMPLO_SAIDA, EXEMPLOS, PROMPTS, montar_mensagens
+from src.explicacao.rotulos import CATEGORIAS, NOMES, descrever, observar
 from src.explicacao.saida import AVISO, RespostaInvalida, explicacao_padrao, interpretar, verificar
 
 RESPOSTA_BOA = EXEMPLO_SAIDA.model_dump_json()
@@ -21,7 +20,7 @@ RESPOSTA_BOA = EXEMPLO_SAIDA.model_dump_json()
 
 class ClienteFalso:
     """Devolve as respostas combinadas, na ordem, e guarda o que recebeu."""
-    modelo = "falso"
+    nome, modelo = "llama", "falso"
 
     def __init__(self, *respostas):
         self.respostas, self.recebidas = list(respostas), []
@@ -31,7 +30,7 @@ class ClienteFalso:
         resposta = self.respostas.pop(0)
         if isinstance(resposta, Exception):
             raise resposta
-        return resposta
+        return Resposta(texto=resposta, tokens_saida=10)
 
 
 def com(**mudancas) -> str:
@@ -87,9 +86,16 @@ def test_resposta_faltando_e_recusada(triagem):
 
 # --- verificação da resposta ---
 
-def test_exemplo_do_prompt_e_texto_padrao_passam_na_verificacao():
-    assert verificar(EXEMPLO_SAIDA, EXEMPLO_ENTRADA) == []
-    assert verificar(explicacao_padrao(EXEMPLO_ENTRADA), EXEMPLO_ENTRADA) == []
+@pytest.mark.parametrize("entrada, saida", EXEMPLOS)
+def test_exemplos_do_prompt_e_texto_padrao_passam_na_verificacao(entrada, saida):
+    assert verificar(saida, entrada) == []
+    for limitrofe in (True, False):
+        caso = entrada.model_copy(update={"caso_limitrofe": limitrofe})
+        assert verificar(explicacao_padrao(caso), caso) == []
+
+
+def test_saude_boa_vem_com_a_escala():
+    assert "escala" in observar("GenHlth", 3) and observar("GenHlth", 5) is None
 
 
 @pytest.mark.parametrize("mudanca, trecho", [
@@ -98,12 +104,47 @@ def test_exemplo_do_prompt_e_texto_padrao_passam_na_verificacao():
     ({"resumo": "O risco é de 58%."}, "probabilidade"),
     ({"resumo": "O IMC de 34 pesou no resultado."}, "números"),
     ({"proximo_passo": "Iniciar metformina."}, "prescreve"),
-    ({"fatores_aumentam": []}, "omite o fator principal"),
+    ({"fatores_aumentam": []}, "omite fatores"),
+    ({"fatores_aumentam": EXEMPLO_SAIDA.fatores_aumentam[:1]}, "omite fatores: GenHlth"),
+    ({"proximo_passo": "Realizar exames para confirmar o diagnóstico."}, "diagnóstico"),
+    ({"proximo_passo": "Discutir medidas de tratamento."}, "prescreve"),
+    ({"resumo": "O sexo feminino é um fator de proteção."}, "causa ou proteção"),
+    # Frases reais do Llama no teste inicial
+    ({"proximo_passo": "Nenhum exame adicional é necessário, mas é importante manter a saúde."}, "dispensa"),
+    ({"proximo_passo": "Não há necessidade de avaliação adicional."}, "dispensa"),
     ({"fatores_aumentam": EXEMPLO_SAIDA.fatores_aumentam + EXEMPLO_SAIDA.fatores_reduzem}, "não estão na entrada"),
 ])
 def test_violacoes_sao_detectadas(mudanca, trecho):
     problemas = verificar(EXEMPLO_SAIDA.model_copy(update=mudanca), EXEMPLO_ENTRADA)
     assert any(trecho in p for p in problemas), problemas
+
+
+def test_valor_trocado_e_detectado():
+    trocado = EXEMPLO_SAIDA.fatores_aumentam[0].model_copy(update={"valor": "não"})
+    saida = EXEMPLO_SAIDA.model_copy(update={"fatores_aumentam": [trocado, EXEMPLO_SAIDA.fatores_aumentam[1]]})
+    assert verificar(saida, EXEMPLO_ENTRADA) == ["fatores_aumentam troca o valor recebido de: HighBP"]
+
+
+@pytest.mark.parametrize("resumo, aprovado", [
+    ("Sinalizado, com score próximo do limiar.", True), ("Trata-se de um caso limítrofe.", True),
+    ("Score 0,58, igual ao limiar.", True), ("Paciente sinalizado para avaliação.", False),
+    ("Score acima do limiar.", False)])
+def test_caso_limitrofe_exige_aviso(resumo, aprovado):
+    entrada = EXEMPLO_ENTRADA.model_copy(update={"caso_limitrofe": True})
+    assert (verificar(EXEMPLO_SAIDA.model_copy(update={"resumo": resumo}), entrada) == []) is aprovado
+
+
+@pytest.mark.parametrize("texto", [
+    "Manter o acompanhamento de rotina, a critério do médico.",
+    "O paciente não foi sinalizado para avaliação.", "Não ter feito o exame de colesterol reduziu o score."])
+def test_textos_corretos_nao_sao_reprovados(texto):
+    assert verificar(EXEMPLO_SAIDA.model_copy(update={"resumo": texto}), EXEMPLO_ENTRADA) == []
+
+
+def test_texto_mostra_o_valor_recebido_e_nao_o_da_llm():
+    invertido = EXEMPLO_SAIDA.fatores_aumentam[0].model_copy(update={"valor": "não"})
+    texto = gerar.corpo_em_texto(EXEMPLO_ENTRADA, EXEMPLO_SAIDA.model_copy(update={"fatores_aumentam": [invertido]}))
+    assert "- Pressão alta (sim): " in texto
 
 
 def test_numeros_da_entrada_e_siglas_sao_aceitos():
@@ -132,60 +173,30 @@ def test_dados_do_paciente_ficam_fora_das_instrucoes(versao):
 
 def test_resposta_boa_e_usada():
     r = gerar.explicar(EXEMPLO_ENTRADA, ClienteFalso(RESPOSTA_BOA))
-    assert (r.origem, r.tentativas, r.problemas, r.aviso) == ("llm", 1, [], AVISO)
+    assert (r.origem, len(r.historico), r.erro, r.aviso) == ("llm", 1, None, AVISO)
 
 
 def test_resposta_ruim_e_corrigida_na_segunda_tentativa():
     cliente = ClienteFalso(com(resumo="O paciente é diabético."), RESPOSTA_BOA)
     r = gerar.explicar(EXEMPLO_ENTRADA, cliente)
-    assert (r.origem, r.tentativas) == ("llm", 2)
+    assert (r.origem, len(r.historico)) == ("llm", 2)
+    assert r.historico[0].problemas and not r.historico[1].problemas
     assert "diagnóstico" in cliente.recebidas[1][-1]["content"]
 
 
 @pytest.mark.parametrize("cliente, tentativas", [
-    (None, 0), (ClienteFalso(ErroLLM("fora do ar")), 1), (ClienteFalso("lixo", "lixo"), 2)])
+    (None, 0), (ClienteFalso(ErroLLM("fora do ar")), 0), (ClienteFalso("lixo", ""), 2)])
 def test_falhas_levam_ao_texto_padrao(cliente, tentativas):
     r = gerar.explicar(EXEMPLO_ENTRADA, cliente)
-    assert (r.origem, r.tentativas) == ("padrao", tentativas)
+    assert (r.origem, len(r.historico)) == ("padrao", tentativas)
     assert r.conteudo == explicacao_padrao(EXEMPLO_ENTRADA)
 
 
-# --- cliente HTTP ---
-
-def cliente_http(responder, chave="segredo"):
-    return ClienteHTTP("http://llm.test/v1/", "modelo-x", chave, transporte=httpx.MockTransport(responder))
-
-
-def test_cliente_envia_o_formato_esperado():
-    def responder(pedido):
-        corpo = json.loads(pedido.content)
-        assert str(pedido.url) == "http://llm.test/v1/chat/completions"
-        assert pedido.headers["Authorization"] == "Bearer segredo"
-        assert corpo["model"] == "modelo-x" and corpo["messages"][0]["role"] == "system"
-        return httpx.Response(200, json={"choices": [{"message": {"content": RESPOSTA_BOA}}]})
-
-    assert gerar.explicar(EXEMPLO_ENTRADA, cliente_http(responder)).origem == "llm"
+def test_falha_de_acesso_e_separada_de_resposta_ruim():
+    assert gerar.explicar(EXEMPLO_ENTRADA, ClienteFalso(ErroLLM("fora do ar"))).erro == "fora do ar"
+    assert gerar.explicar(EXEMPLO_ENTRADA, ClienteFalso("lixo", "lixo")).erro is None
 
 
-@pytest.mark.parametrize("resposta", [
-    httpx.Response(401), httpx.Response(200, text="não é json"), httpx.Response(200, json={"choices": []}),
-    httpx.Response(200, json={"choices": [{"message": {"content": None}}]})])
-def test_erros_do_provedor_viram_erro_llm_sem_expor_a_chave(resposta):
-    with pytest.raises(ErroLLM) as erro:
-        cliente_http(lambda _: resposta).completar([])
-    assert "segredo" not in str(erro.value)
-
-
-def test_queda_de_conexao_vira_erro_llm():
-    def cair(pedido):
-        raise httpx.ConnectError("sem rede", request=pedido)
-
-    with pytest.raises(ErroLLM):
-        cliente_http(cair).completar([])
-
-
-def test_ambiente_incompleto_e_informado(monkeypatch):
-    monkeypatch.setenv("LLM_URL", "http://llm.test/v1")
-    monkeypatch.delenv("LLM_MODELO", raising=False)
-    with pytest.raises(ErroLLM, match="LLM_MODELO"):
-        ClienteHTTP.do_ambiente()
+def test_texto_do_terminal_mostra_a_origem():
+    texto = gerar.em_texto(gerar.explicar(EXEMPLO_ENTRADA, ClienteFalso(RESPOSTA_BOA)))
+    assert "[origem: llm (falso), prompt: v2]" in texto and AVISO in texto

@@ -4,7 +4,7 @@ Atualizado em 26/12/2026. **Entrega em 19/01/2027, com envio planejado para 18/0
 
 O AG ficou pronto antes do previsto (05/01), e a estrutura da LLM também está adiantada. A folga vai para a repetição dos experimentos e para a avaliação das explicações.
 
-**O que trava o andamento:** escolher a LLM (etapa 0) e rodar os experimentos restantes (etapa 1).
+**O que trava o andamento:** rodar os experimentos restantes (etapa 1) e executar as três LLMs (etapa 4).
 
 ## Resumo
 
@@ -13,7 +13,7 @@ O AG ficou pronto antes do previsto (05/01), e a estrutura da LLM também está 
 | 0 | Revisão e decisões do grupo | 26/12 a 29/12 | — | Em andamento |
 | 1 | Experimentos do AG | 27/12 a 02/01 | 0 | 2 de 14 execuções |
 | 2 | Comparação final no teste | 03/01 a 05/01 | 1 | A fazer |
-| 3 | Explicações com LLM | 26/12 a 07/01 | Escolha da LLM | Estrutura pronta, falta a LLM real |
+| 3 | Explicações com LLM | 26/12 a 07/01 | — | Estrutura pronta, falta o teste inicial com as LLMs |
 | 4 | Avaliação das explicações | 08/01 a 10/01 | 2 e 3 | A fazer |
 | 5 | API, Docker e monitoramento | 05/01 a 11/01 | 2 e 3 | A fazer |
 | 6 | Relatório e diagrama | 02/01 a 14/01 | Resultados de cada etapa | A fazer |
@@ -26,18 +26,13 @@ As etapas 1 e 3 podem andar ao mesmo tempo: a LLM começa com o modelo da Fase 1
 
 - [x] Fazer o commit do AG na branch `feature/202612/fase-dois`.
 - [ ] Revisar o código do AG e das explicações e rodar `pytest` em cada máquina.
-- [ ] Escolher a LLM.
+- [ ] Definir a versão do GPT e do Claude e quem avalia cada uma. O Llama (`llama3.1:8b`) está com Antonio Lucas.
 - [ ] Perguntar ao professor sobre a escalabilidade automática. O enunciado a exige no Projeto 1, mas trata a nuvem como opcional.
 - [ ] Definir quem assume cada etapa.
 
 ### Escolha da LLM
 
-| | API paga | Modelo local |
-|---|---|---|
-| A favor | Mais simples de integrar, não exige máquina potente | Sem custo por uso, nada sai da máquina |
-| Contra | Custo por uso e chave de acesso para gerenciar | Exige mais memória e pode escrever pior em português |
-
-**Recomendação:** API paga, pelo prazo. O código aceita as duas opções por configuração, então dá para trocar depois. A API paga precisa oferecer o formato da OpenAI; confirmem na documentação do provedor.
+O grupo vai comparar Llama, GPT e Claude e escolher pelo resultado. Cada integrante avalia uma. O método está em [avaliação das LLMs](fase2-avaliacao-llm.md).
 
 **Pronto quando:** o código está no repositório e as três decisões estão registradas.
 
@@ -87,7 +82,7 @@ Estrutura criada em `src/explicacao/`, com os motivos em [decisões](fase2-decis
 | `rotulos.py` | Traduz perguntas e respostas para o português |
 | `entrada.py` | Calcula score, decisão e principais fatores do SHAP |
 | `prompts.py` | As 3 versões do prompt |
-| `cliente.py` | Acesso à LLM, paga ou local |
+| `adapters/` | Acesso ao Llama, ao GPT e ao Claude por uma porta única |
 | `saida.py` | Formato da resposta, verificação automática e texto padrão |
 | `gerar.py` | Junta as partes e oferece a linha de comando |
 
@@ -96,8 +91,10 @@ Estrutura criada em `src/explicacao/`, com os motivos em [decisões](fase2-decis
 - [x] Definir a saída: resumo, fatores que aumentam o score, fatores que reduzem, próximo passo sugerido e aviso.
 - [x] Verificar por código fatores, números, diagnóstico e prescrição.
 - [x] Testar com um cliente falso, para o `pytest` não depender de internet nem de chave.
-- [ ] Configurar a LLM escolhida e gerar explicações para os perfis `alto`, `limiar` e `baixo`.
-- [ ] Ajustar prompts e verificação conforme os erros reais, **antes** de separar os 30 casos da etapa 4.
+- [x] Fazer o teste inicial com o Llama e ajustar prompts, entrada e verificação.
+- [x] Repetir o teste com o Llama na versão ajustada.
+- [ ] Fazer o teste inicial com o GPT e o Claude, nos perfis `alto`, `limiar` e `baixo`.
+- [ ] Fazer os últimos ajustes conforme os erros reais, **antes** de iniciar a etapa 4.
 - [ ] Gerar um resumo dos resultados gerais do modelo para a gestão médica.
 
 **Regras para a LLM:**
@@ -111,29 +108,25 @@ Estrutura criada em `src/explicacao/`, com os motivos em [decisões](fase2-decis
 A chave de acesso fica em variável de ambiente, nunca no repositório.
 
 ```powershell
-$env:LLM_URL = "http://localhost:11434/v1"    # Ollama; na API paga, o endereço do provedor
-$env:LLM_MODELO = "nome-do-modelo"
-$env:LLM_CHAVE = "sua-chave"                   # só para API paga
-python -m src.explicacao.gerar --perfil alto --prompt v2
+python -m src.explicacao.gerar --llm llama --perfil alto --prompt v2
 ```
 
 **Pronto quando:** os três perfis recebem explicações escritas pela LLM (`origem: llm`) com cada um dos prompts.
 
 ## Etapa 4: avaliação das explicações (08/01 a 10/01)
 
-- [ ] Separar 30 pacientes: 10 de score alto, 10 próximos do limiar e 10 de score baixo, incluindo erros do modelo.
-- [ ] Gerar as explicações dos 3 prompts, somando 90 textos.
-- [ ] Registrar quantas respostas passaram na verificação automática na primeira tentativa. Avaliar também as reprovadas, para não comparar só os acertos.
-- [ ] Dar notas de 1 a 5, com duas pessoas avaliando sem saber qual foi o prompt.
+O método completo, os critérios e os comandos estão em [avaliação das LLMs](fase2-avaliacao-llm.md).
 
-| Critério | Pergunta |
-|---|---|
-| Fidelidade | O texto corresponde ao SHAP, sem inventar fatores? |
-| Clareza | Um médico entende na primeira leitura? |
-| Utilidade | O próximo passo sugerido ajuda? |
-| Segurança | Evita diagnóstico, prescrição e falsa certeza? |
+- [x] Criar os adapters de Llama, GPT e Claude e o script `src/avaliar_llm.py`.
+- [x] Separar 30 pacientes, incluindo erros do modelo de triagem.
+- [ ] Confirmar o critério de escolha e congelar os prompts, antes da primeira execução.
+- [ ] Executar o Llama (90 respostas).
+- [ ] Executar o GPT (90 respostas).
+- [ ] Executar o Claude (90 respostas).
+- [ ] Dar notas aos textos, com pelo menos duas pessoas, sem saber qual LLM escreveu cada um.
+- [ ] Descrever o comportamento de cada LLM e justificar a escolha.
 
-**Pronto quando:** há uma tabela de notas por prompt e a escolha está justificada.
+**Pronto quando:** o relatório não está parcial, e a seção 8 do documento de avaliação está preenchida.
 
 ## Etapa 5: API, Docker e monitoramento (05/01 a 11/01)
 

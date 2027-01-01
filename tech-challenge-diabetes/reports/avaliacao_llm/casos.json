@@ -1,0 +1,1536 @@
+[
+  {
+    "id": "c01",
+    "grupo": "alto",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.78,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "ruim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HeartDiseaseorAttack",
+          "nome": "Doença cardíaca ou infarto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "Stroke",
+          "nome": "Histórico de AVC",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": []
+    }
+  },
+  {
+    "id": "c02",
+    "grupo": "alto",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.66,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "regular",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HeartDiseaseorAttack",
+          "nome": "Doença cardíaca ou infarto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "DiffWalk",
+          "nome": "Dificuldade para caminhar",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "28",
+          "peso": "leve",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c03",
+    "grupo": "alto",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.62,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "35",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HeartDiseaseorAttack",
+          "nome": "Doença cardíaca ou infarto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "boa",
+          "peso": "leve",
+          "observacao": "\"Boa\" é o nível do meio da escala: excelente, muito boa, boa, regular e ruim."
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "50 a 54 anos",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "DiffWalk",
+          "nome": "Dificuldade para caminhar",
+          "valor": "não",
+          "peso": "leve",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c04",
+    "grupo": "alto",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.65,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "33",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "65 a 69 anos",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "boa",
+          "peso": "moderado",
+          "observacao": "\"Boa\" é o nível do meio da escala: excelente, muito boa, boa, regular e ruim."
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "Education",
+          "nome": "Escolaridade",
+          "valor": "superior completo",
+          "peso": "leve",
+          "observacao": "Associação social, não causa."
+        }
+      ]
+    }
+  },
+  {
+    "id": "c05",
+    "grupo": "alto",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.82,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "52",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "regular",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "65 a 69 anos",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "Education",
+          "nome": "Escolaridade",
+          "valor": "superior completo",
+          "peso": "leve",
+          "observacao": "Associação social, não causa."
+        }
+      ]
+    }
+  },
+  {
+    "id": "c06",
+    "grupo": "alto",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.82,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "ruim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "37",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HeartDiseaseorAttack",
+          "nome": "Doença cardíaca ou infarto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": []
+    }
+  },
+  {
+    "id": "c07",
+    "grupo": "alto",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.74,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "48",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "60 a 64 anos",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "boa",
+          "peso": "moderado",
+          "observacao": "\"Boa\" é o nível do meio da escala: excelente, muito boa, boa, regular e ruim."
+        }
+      ],
+      "fatores_reduzem": []
+    }
+  },
+  {
+    "id": "c08",
+    "grupo": "alto",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.66,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "regular",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "33",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "65 a 69 anos",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "Education",
+          "nome": "Escolaridade",
+          "valor": "ensino fundamental",
+          "peso": "moderado",
+          "observacao": "Associação social, não causa."
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "não",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c09",
+    "grupo": "alto",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.77,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "40",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "70 a 74 anos",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "DiffWalk",
+          "nome": "Dificuldade para caminhar",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "Education",
+          "nome": "Escolaridade",
+          "valor": "superior completo",
+          "peso": "leve",
+          "observacao": "Associação social, não causa."
+        }
+      ]
+    }
+  },
+  {
+    "id": "c10",
+    "grupo": "alto",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.65,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "41",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "ruim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "60 a 64 anos",
+          "peso": "leve",
+          "observacao": null
+        },
+        {
+          "codigo": "DiffWalk",
+          "nome": "Dificuldade para caminhar",
+          "valor": "sim",
+          "peso": "leve",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "não",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "Sex",
+          "nome": "Sexo",
+          "valor": "feminino",
+          "peso": "leve",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c11",
+    "grupo": "limiar",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.22,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": true,
+      "fatores_aumentam": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "regular",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "40 a 44 anos",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "23",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "não",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c12",
+    "grupo": "limiar",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.2,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": true,
+      "fatores_aumentam": [
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "75 a 79 anos",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HeartDiseaseorAttack",
+          "nome": "Doença cardíaca ou infarto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "Sex",
+          "nome": "Sexo",
+          "valor": "masculino",
+          "peso": "leve",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "21",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "muito boa",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c13",
+    "grupo": "limiar",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.24,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": true,
+      "fatores_aumentam": [
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "boa",
+          "peso": "moderado",
+          "observacao": "\"Boa\" é o nível do meio da escala: excelente, muito boa, boa, regular e ruim."
+        },
+        {
+          "codigo": "Sex",
+          "nome": "Sexo",
+          "valor": "masculino",
+          "peso": "leve",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "45 a 49 anos",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "28",
+          "peso": "leve",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c14",
+    "grupo": "limiar",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.18,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": true,
+      "fatores_aumentam": [
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "65 a 69 anos",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "Sex",
+          "nome": "Sexo",
+          "valor": "masculino",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "muito boa",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "24",
+          "peso": "forte",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c15",
+    "grupo": "limiar",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.24,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": true,
+      "fatores_aumentam": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "56",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "30 a 34 anos",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "muito boa",
+          "peso": "forte",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c16",
+    "grupo": "limiar",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.23,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": true,
+      "fatores_aumentam": [
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "boa",
+          "peso": "leve",
+          "observacao": "\"Boa\" é o nível do meio da escala: excelente, muito boa, boa, regular e ruim."
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "35 a 39 anos",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "27",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "Education",
+          "nome": "Escolaridade",
+          "valor": "superior completo",
+          "peso": "leve",
+          "observacao": "Associação social, não causa."
+        }
+      ]
+    }
+  },
+  {
+    "id": "c17",
+    "grupo": "limiar",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.18,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": true,
+      "fatores_aumentam": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "boa",
+          "peso": "moderado",
+          "observacao": "\"Boa\" é o nível do meio da escala: excelente, muito boa, boa, regular e ruim."
+        },
+        {
+          "codigo": "DiffWalk",
+          "nome": "Dificuldade para caminhar",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "Sex",
+          "nome": "Sexo",
+          "valor": "masculino",
+          "peso": "leve",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "26",
+          "peso": "forte",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c18",
+    "grupo": "limiar",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.22,
+      "limiar": 0.19,
+      "sinalizado": true,
+      "caso_limitrofe": true,
+      "fatores_aumentam": [
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "boa",
+          "peso": "leve",
+          "observacao": "\"Boa\" é o nível do meio da escala: excelente, muito boa, boa, regular e ruim."
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "35 a 39 anos",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "25",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "Education",
+          "nome": "Escolaridade",
+          "valor": "superior completo",
+          "peso": "leve",
+          "observacao": "Associação social, não causa."
+        }
+      ]
+    }
+  },
+  {
+    "id": "c19",
+    "grupo": "limiar",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.18,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": true,
+      "fatores_aumentam": [
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "Education",
+          "nome": "Escolaridade",
+          "valor": "ensino médio incompleto",
+          "peso": "leve",
+          "observacao": "Associação social, não causa."
+        },
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "60 a 64 anos",
+          "peso": "leve",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "20",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "muito boa",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "Sex",
+          "nome": "Sexo",
+          "valor": "feminino",
+          "peso": "leve",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c20",
+    "grupo": "limiar",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.16,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": true,
+      "fatores_aumentam": [
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "boa",
+          "peso": "moderado",
+          "observacao": "\"Boa\" é o nível do meio da escala: excelente, muito boa, boa, regular e ruim."
+        },
+        {
+          "codigo": "Sex",
+          "nome": "Sexo",
+          "valor": "masculino",
+          "peso": "leve",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "HvyAlcoholConsump",
+          "nome": "Consumo pesado de álcool",
+          "valor": "sim",
+          "peso": "forte",
+          "observacao": "Não é proteção: quem já tem o diagnóstico tende a reduzir o álcool."
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "55 a 59 anos",
+          "peso": "leve",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c21",
+    "grupo": "baixo",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.01,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [],
+      "fatores_reduzem": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "excelente",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "22",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c22",
+    "grupo": "baixo",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.03,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [],
+      "fatores_reduzem": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "22",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "muito boa",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c23",
+    "grupo": "baixo",
+    "diabetico": true,
+    "entrada": {
+      "score": 0.07,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "sim",
+          "peso": "forte",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "excelente",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "24",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "não",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c24",
+    "grupo": "baixo",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.06,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [],
+      "fatores_reduzem": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "muito boa",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "24",
+          "peso": "forte",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c25",
+    "grupo": "baixo",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.09,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "60 a 64 anos",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "muito boa",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "não",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c26",
+    "grupo": "baixo",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.03,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [],
+      "fatores_reduzem": [
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "30 a 34 anos",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "muito boa",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c27",
+    "grupo": "baixo",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.08,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "65 a 69 anos",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "sim",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "23",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "muito boa",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c28",
+    "grupo": "baixo",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.04,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "80 anos ou mais",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "31",
+          "peso": "leve",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "CholCheck",
+          "nome": "Exame de colesterol nos últimos 5 anos",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": "Reflete acesso ao diagnóstico, não risco: quem não faz exames pode ter a doença sem saber."
+        },
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "muito boa",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c29",
+    "grupo": "baixo",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.0,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [],
+      "fatores_reduzem": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "excelente",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "35 a 39 anos",
+          "peso": "moderado",
+          "observacao": null
+        },
+        {
+          "codigo": "BMI",
+          "nome": "Índice de massa corporal (IMC)",
+          "valor": "22",
+          "peso": "moderado",
+          "observacao": null
+        }
+      ]
+    }
+  },
+  {
+    "id": "c30",
+    "grupo": "baixo",
+    "diabetico": false,
+    "entrada": {
+      "score": 0.13,
+      "limiar": 0.19,
+      "sinalizado": false,
+      "caso_limitrofe": false,
+      "fatores_aumentam": [
+        {
+          "codigo": "GenHlth",
+          "nome": "Saúde geral autoavaliada",
+          "valor": "boa",
+          "peso": "moderado",
+          "observacao": "\"Boa\" é o nível do meio da escala: excelente, muito boa, boa, regular e ruim."
+        },
+        {
+          "codigo": "Sex",
+          "nome": "Sexo",
+          "valor": "masculino",
+          "peso": "leve",
+          "observacao": null
+        }
+      ],
+      "fatores_reduzem": [
+        {
+          "codigo": "HighBP",
+          "nome": "Pressão alta",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "Age",
+          "nome": "Faixa etária",
+          "valor": "45 a 49 anos",
+          "peso": "forte",
+          "observacao": null
+        },
+        {
+          "codigo": "HighChol",
+          "nome": "Colesterol alto",
+          "valor": "não",
+          "peso": "forte",
+          "observacao": null
+        }
+      ]
+    }
+  }
+]

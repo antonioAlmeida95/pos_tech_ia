@@ -51,6 +51,16 @@ OBSERVACOES = {
     "Education": "Associação social, não causa.",
 }
 
+# Válidas só para um valor específico
+OBSERVACOES_DO_VALOR = {
+    ("GenHlth", 3): "\"Boa\" é o nível do meio da escala: excelente, muito boa, boa, regular e ruim.",
+}
+
+
+def observar(codigo: str, valor) -> str | None:
+    """Observação que acompanha o fator, se houver."""
+    return OBSERVACOES_DO_VALOR.get((codigo, int(valor)), OBSERVACOES.get(codigo))
+
 
 def descrever(codigo: str, valor) -> str:
     """Texto do valor respondido pelo paciente."""

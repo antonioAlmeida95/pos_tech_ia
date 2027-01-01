@@ -219,14 +219,16 @@ Cada geração é registrada no terminal, em formato legível, e em `reports/log
 
 ## 13. Testes automatizados
 
-São 73 testes, executados com `pytest` em menos de 10 segundos, sem internet nem chave de acesso.
+São 132 testes, executados com `pytest` em menos de 10 segundos, sem internet nem chave de acesso.
 
 | Arquivo | O que verifica |
 |---|---|
 | `tests/test_genetico.py` | Codificação, operadores e laço evolutivo, incluindo um problema de ótimo conhecido, o orçamento exato e a repetição com a mesma semente |
 | `tests/test_modelos.py` | Pré-processamento, separação dos dados, fitness, os três modelos, logging e um experimento completo |
 | `tests/test_comparar.py` | Médias, comparação por semente, escolha do candidato, execuções faltantes e geração do relatório |
-| `tests/test_explicacao.py` | Entrada da LLM, igualdade com o SHAP, verificação das respostas, prompts, nova tentativa, texto padrão e erros do provedor |
+| `tests/test_explicacao.py` | Entrada da LLM, igualdade com o SHAP, verificação das respostas, prompts, nova tentativa e texto padrão |
+| `tests/test_adapters.py` | Pedido e resposta de cada LLM, erros do provedor, novas tentativas e proteção da chave |
+| `tests/test_avaliar_llm.py` | Sorteio dos pacientes, retomada, planilha sem identificação, notas e relatório |
 
 **Por que dados sintéticos:** os testes ficam rápidos e não dependem do CSV. Uma falha aponta para o código, não para os dados.
 
@@ -261,7 +263,7 @@ paciente → Triagem (score, limiar, SHAP) → entrada em português → LLM
 | Valores traduzidos: `Age = 9` vira "60 a 64 anos" | Sem isso, a LLM teria de adivinhar os códigos do dataset |
 | No máximo 5 fatores que aumentam e 3 que reduzem o score, cada um com ao menos 3% do peso total | O médico precisa do essencial, e fatores mínimos convidam a LLM a dar importância ao que não tem |
 | Peso em palavras (forte, moderado, leve), e não o valor SHAP | O número não tem significado clínico, e a LLM poderia apresentá-lo como porcentagem de risco |
-| Observação nos fatores fáceis de interpretar errado | O álcool aparece como redutor, mas não protege. Não ter feito exame de colesterol reduz o score, mas essa pessoa pode ter a doença sem saber |
+| Observação nos fatores fáceis de interpretar errado | O álcool aparece como redutor, mas não protege. Não ter feito exame de colesterol reduz o score, mas essa pessoa pode ter a doença sem saber. Saúde "boa" pode elevar o score, porque é o nível do meio da escala |
 | Aviso de caso limítrofe, a menos de 0,05 do limiar | Nesses casos, uma resposta diferente poderia mudar a decisão |
 | SHAP calculado pelo próprio XGBoost | Dá os mesmos valores da biblioteca `shap`, conferidos em teste, e dispensa carregá-la na API |
 
@@ -272,8 +274,8 @@ Os cortes de peso (15% para forte, 7% para moderado e 3% de mínimo) e a margem 
 | Versão | Conteúdo | O que permite medir |
 |---|---|---|
 | `v1` | Tarefa e formato | Ponto de partida |
-| `v2` | `v1` + público e 8 regras clínicas | Efeito das regras |
-| `v3` | `v2` + um exemplo resolvido | Efeito do exemplo |
+| `v2` | `v1` + público e 11 regras clínicas | Efeito das regras |
+| `v3` | `v2` + dois exemplos resolvidos, um deles de paciente não sinalizado | Efeito dos exemplos |
 
 **Motivo:** cada versão acrescenta uma técnica à anterior, então a diferença nas notas mostra o efeito dela. Enquanto não houver avaliação, a versão padrão é a `v2`.
 
@@ -284,21 +286,32 @@ As instruções vão separadas dos dados do paciente, em mensagens diferentes. A
 Uma resposta só é aceita se passar em todas as regras:
 
 - Segue o formato JSON combinado.
-- Só cita fatores da entrada, do lado certo, e não omite o principal.
+- Cita todos os fatores da entrada, e só eles, do lado certo.
+- Repete sem alterar o valor de cada fator.
 - Só cita números que estão na entrada.
-- Não fala em probabilidade, não afirma diagnóstico e não prescreve.
+- Não fala em probabilidade, não afirma diagnóstico e não sugere tratamento.
+- Não dispensa exames nem trata um fator como causa ou proteção.
+- Avisa no resumo quando o caso está próximo do limiar.
 
 **Motivo:** pedir no prompt não garante o comportamento. Se a resposta for reprovada, a LLM recebe os motivos e tem mais uma chance. Se falhar de novo ou estiver fora do ar, o médico recebe um texto montado por código.
+
+As regras de cobertura, valor, dispensa de exames e caso limítrofe surgiram do [teste inicial com o Llama](fase2-avaliacao-llm.md#7-teste-inicial-e-ajustes).
+
+**O texto final mostra o valor recebido ao lado de cada fator**, tirado da entrada e não da LLM. Se a explicação inverter um fato, a contradição fica visível para o médico.
 
 **Limites:** as expressões proibidas são uma lista e não cobrem todas as formas de dizer a mesma coisa. Também pode haver reprovação indevida, como em "não confirma que o paciente tem diabetes". Por isso a avaliação humana continua necessária.
 
 **O aviso de que não é um diagnóstico é escrito pelo código**, e não pela LLM, para nunca faltar nem mudar de sentido.
 
-### Escolha do provedor (`cliente.py`)
+### Porta e adapters (`adapters/`)
 
-**Decisão:** um cliente no formato de API da OpenAI, configurado por variáveis de ambiente.
+**Decisão:** uma porta única, `ClienteLLM`, e um adapter para cada LLM: Llama, GPT e Claude.
 
-**Motivo:** vários provedores pagos e servidores locais, como o Ollama, aceitam esse formato. O grupo pode decidir depois, e até comparar os dois tipos, sem mudar o código. Um provedor sem esse formato exigiria apenas outra classe com o método `completar`.
+**Motivo:** o grupo vai comparar as três. Com a porta, todas passam pelos mesmos prompts e pela mesma verificação, e cada integrante trabalha no seu adapter. Trocar a LLM do sistema é mudar a opção `--llm`.
+
+Falha de acesso e resposta ruim são tratadas de forma diferente. Na primeira, o texto padrão entra na hora. Na segunda, a LLM tem uma chance de corrigir. Essa separação também impede que uma queda de rede conte contra um modelo na avaliação.
+
+O método e os resultados da comparação estão em [avaliação das LLMs](fase2-avaliacao-llm.md).
 
 ### Privacidade
 
@@ -308,6 +321,6 @@ Uma resposta só é aceita se passar em todas as regras:
 
 ### O que ainda não foi feito
 
-1. Nenhuma LLM real foi consultada. Os testes usam respostas simuladas.
+1. A avaliação com as três LLMs ainda não foi executada. Os testes usam respostas simuladas.
 2. Falta o resumo dos resultados gerais do modelo para a gestão médica.
 3. As explicações só funcionam com o XGBoost, que é o modelo final.

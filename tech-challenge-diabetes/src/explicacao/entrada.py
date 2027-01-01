@@ -6,7 +6,7 @@ import pandas as pd
 import xgboost as xgb
 from pydantic import BaseModel
 
-from src.explicacao.rotulos import NOMES, OBSERVACOES, descrever
+from src.explicacao.rotulos import NOMES, descrever, observar
 
 MAX_AUMENTAM, MAX_REDUZEM = 5, 3
 PARTICIPACAO_MINIMA = 0.03      # fatores abaixo disso não mudam a leitura do caso
@@ -65,7 +65,7 @@ class Triagem:
                 break
             codigo = self.features[i]
             fator = Fator(codigo=codigo, nome=NOMES[codigo], valor=descrever(codigo, paciente[codigo]),
-                          peso=_peso(participacao[i]), observacao=OBSERVACOES.get(codigo))
+                          peso=_peso(participacao[i]), observacao=observar(codigo, paciente[codigo]))
             (aumentam if shap[i] > 0 else reduzem).append(fator)
         return EntradaExplicacao(
             score=round(score, 2), limiar=round(self.limiar, 2),
