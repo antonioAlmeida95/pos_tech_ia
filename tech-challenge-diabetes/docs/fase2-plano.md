@@ -80,7 +80,7 @@ Se usarem `--amostra`, usem o mesmo valor em todas as execuções daquele modelo
 
 ## Etapa 3: explicações com LLM (26/12 a 07/01)
 
-Estrutura criada em `src/explicacao/`, com os motivos em [decisões](fase2-decisoes.md#14-explicações-com-llm):
+Estrutura criada em `src/explicacao/`, com os motivos em [decisões](fase2-decisoes.md#15-explicações-com-llm):
 
 | Arquivo | Função |
 |---|---|

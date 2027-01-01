@@ -134,6 +134,7 @@ Todos usam 200 avaliações, para que a comparação seja justa.
 
 ### Decisões
 
+- **Algoritmo:** AG geracional com elitismo e codificação mista, real para os hiperparâmetros e binária para as perguntas. Foi escolhido porque otimiza os dois tipos de decisão na mesma busca e não perde as boas soluções, que são caras de avaliar. [Motivos e alternativas](docs/fase2-decisoes.md#4-algoritmo-genético-escolhido).
 - **Codificação:** cada hiperparâmetro é um gene entre 0 e 1, convertido para a escala real só na avaliação. As perguntas são um vetor de liga/desliga, com no mínimo 5 ligadas.
 - **Operadores:** seleção por torneio, cruzamento por média ponderada (hiperparâmetros) e uniforme (perguntas), mutação gaussiana e de troca, com elitismo.
 - **Fitness:** `PR-AUC média (3 dobras) − 0,01 × perguntas usadas / 21`. Retirar uma pergunta compensa se a PR-AUC cair menos de 0,0005.

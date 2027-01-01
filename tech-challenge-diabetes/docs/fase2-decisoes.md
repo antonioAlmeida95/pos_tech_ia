@@ -2,6 +2,8 @@
 
 Situação em 26/12/2026. O algoritmo genético (AG) roda do início ao fim e os dois primeiros experimentos estão salvos. A estrutura das explicações com LLM está pronta e testada, mas ainda não foi usada com uma LLM real. O que falta está no [plano de execução](fase2-plano.md).
 
+**Algoritmo escolhido:** AG geracional com elitismo e codificação mista (real e binária). O motivo está na [seção 4](#4-algoritmo-genético-escolhido).
+
 **Resultado até aqui:** o AG reduziu o questionário de 21 para 15 perguntas, com o mesmo desempenho da Fase 1 na validação. O resultado vem de uma única semente e ainda precisa ser repetido.
 
 ## 1. Escolha do projeto
@@ -38,7 +40,49 @@ Executamos `python -m src.train` com as versões fixadas em `requirements.txt`, 
 
 **Motivo:** sem uma referência confiável, não dá para atribuir uma diferença ao AG. Os arquivos da Fase 1 em `src/` não foram alterados.
 
-## 4. Codificação genética
+## 4. Algoritmo genético escolhido
+
+**Decisão:** um **algoritmo genético geracional com elitismo e codificação mista**, com implementação própria em `src/genetico/`.
+
+| Parte do nome | O que significa aqui |
+|---|---|
+| Geracional | A cada geração, os filhos substituem a população inteira, exceto a elite |
+| Com elitismo | Os 2 melhores indivíduos passam direto para a geração seguinte |
+| Codificação mista | Cada indivíduo tem números reais, para os hiperparâmetros, e um vetor binário, para as perguntas. Na Random Forest e na Regressão Logística, só a parte real é usada |
+
+### Por que este algoritmo
+
+1. **O problema mistura dois tipos de decisão.** Ajustar hiperparâmetros é uma busca em valores contínuos ou inteiros. Escolher perguntas é ligar ou desligar. A codificação mista trata cada parte com operadores próprios, na mesma busca.
+2. **As duas decisões dependem uma da outra.** Os melhores hiperparâmetros para 21 perguntas podem não ser os melhores para 15. Por isso são otimizados juntos, e não em etapas separadas.
+3. **Avaliar é caro.** Cada avaliação treina 3 modelos, e o orçamento é de 200 por execução. O elitismo garante que uma boa solução já paga não se perca.
+4. **Não há gradiente.** A PR-AUC da validação cruzada não pode ser derivada em relação aos hiperparâmetros nem às perguntas. O AG só precisa da nota de cada candidato.
+5. **É simples de explicar e de verificar.** O enunciado pede seleção, cruzamento e mutação, e cada um é uma função pequena com testes.
+
+### Como funciona uma execução
+
+1. Sorteia a população inicial e avalia todos os indivíduos.
+2. Separa os 2 melhores (elite).
+3. Para cada filho, escolhe dois pais, cada um por torneio de 3.
+4. Cruza os pais, aplica a mutação e, se preciso, religa perguntas até o mínimo de 5.
+5. Avalia os filhos. Elite e filhos formam a nova geração.
+6. Repete a partir do passo 2 até gastar as 200 avaliações.
+
+Com esse orçamento, são cerca de 24 gerações em `refinamento`, 10 em `equilibrado` e 5 em `exploracao`, além da população inicial.
+
+### Alternativas consideradas
+
+| Alternativa | Por que não foi escolhida |
+|---|---|
+| AG canônico, todo em binário | Representar uma taxa de aprendizado em bits exige fixar a precisão, e a mudança de um único bit pode causar um salto grande no valor |
+| AG de estado estacionário, que troca 1 ou 2 indivíduos por vez | Também serviria. O geracional dá gerações bem definidas, mais fáceis de registrar, comparar e mostrar em gráfico |
+| NSGA-II, com dois objetivos separados | Evitaria fixar a penalidade de 0,01 e mostraria várias combinações de PR-AUC e número de perguntas. Mas entrega um conjunto de soluções, e precisamos de um modelo final e de uma nota única para comparar com a busca aleatória. É a evolução mais natural deste trabalho |
+| Modelo de ilhas, com várias populações | Dividir 200 avaliações entre populações deixaria cada uma pequena demais |
+
+**Limite desta escolha:** ela se baseia nas características do problema. Não testamos as alternativas acima. O que os experimentos medem é se este AG supera a busca aleatória e como ele responde a três configurações.
+
+As seções 5 a 7 detalham a codificação, os operadores e a função fitness.
+
+## 5. Codificação genética
 
 Arquivo: `src/genetico/genes.py`
 
@@ -63,14 +107,14 @@ Arquivo: `src/genetico/modelos.py`
 - **Seleção de perguntas só no XGBoost:** ele é o modelo final da Fase 1. Restringir a busca reduz o custo dos outros dois.
 - **Peso dos positivos como gene:** a Fase 1 fixava esse peso em 5,55, a razão entre as classes. Agora o AG pode ajustá-lo.
 
-## 5. Operadores genéticos
+## 6. Operadores genéticos
 
 Arquivo: `src/genetico/operadores.py`
 
 | Operador | Escolha | Motivo |
 |---|---|---|
 | Seleção | Torneio de 3 | Depende só da ordem das notas. Os fitness são muito próximos (0,42 a 0,43), e a roleta quase não distinguiria os indivíduos |
-| Cruzamento dos hiperparâmetros | Média ponderada, com peso sorteado por gene | São valores contínuos, e o filho explora a região entre os pais |
+| Cruzamento dos hiperparâmetros | Aritmético: média ponderada, com peso sorteado por gene | São valores contínuos, e o filho explora a região entre os pais |
 | Cruzamento das perguntas | Uniforme: cada pergunta vem de um dos pais | A ordem das perguntas não tem significado, então cortes em pontos fixos não fariam sentido |
 | Mutação dos hiperparâmetros | Ruído gaussiano, limitado a 0 e 1 | Permite sair da região entre os pais, com mudanças pequenas mais frequentes |
 | Mutação das perguntas | Liga ou desliga | Permite testar a volta de uma pergunta já descartada |
@@ -78,7 +122,7 @@ Arquivo: `src/genetico/operadores.py`
 
 **Por que não usar uma biblioteca, como o DEAP:** o enunciado pede a implementação dos operadores. O código próprio também é mais fácil de explicar no relatório e no vídeo.
 
-## 6. Função fitness
+## 7. Função fitness
 
 Arquivo: `src/genetico/fitness.py`
 
@@ -94,7 +138,7 @@ fitness = PR-AUC média em 3 dobras − 0,01 × (perguntas usadas / 21)
 | Penalidade de 0,01 | Retirar uma pergunta compensa se a PR-AUC cair menos de 0,0005. É uma escolha nossa, ajustável com `--penalidade` |
 | Cache de resultados | Candidatos repetidos não são treinados de novo |
 
-## 7. Separação dos dados
+## 8. Separação dos dados
 
 | Conjunto | Uso na Fase 2 |
 |---|---|
@@ -104,7 +148,7 @@ fitness = PR-AUC média em 3 dobras − 0,01 × (perguntas usadas / 21)
 
 **Motivo:** o AG testa centenas de candidatos. Se visse o teste, escolheria o que se ajusta a ele por acaso, e o resultado final seria otimista.
 
-## 8. Busca aleatória como referência
+## 9. Busca aleatória como referência
 
 Arquivo: `src/genetico/algoritmo.py`
 
@@ -112,7 +156,7 @@ O AG e a busca aleatória recebem o mesmo orçamento, de 200 avaliações.
 
 **Motivo:** melhorar em relação à Fase 1 não prova que o AG é útil, porque testar 200 combinações quaisquer também ajuda. A pergunta certa é se a evolução supera o sorteio com o mesmo custo.
 
-## 9. Configurações dos experimentos
+## 10. Configurações dos experimentos
 
 Arquivo: `src/otimizar.py`
 
@@ -125,7 +169,7 @@ Arquivo: `src/otimizar.py`
 
 As três configurações do AG cobrem o mínimo de 3 experimentos exigido. A configuração `rapido`, com 20 avaliações, serve só para testar a instalação.
 
-## 10. Resultados até o momento
+## 11. Resultados até o momento
 
 XGBoost, semente 42, medido na validação (34.467 pacientes):
 
@@ -165,7 +209,7 @@ Arquivo: `src/comparar.py`. O resultado fica em [`reports/comparacao_ag.md`](../
 2. O efeito de retirar `Income` sobre a diferença de recall por renda ainda não foi medido. Na Fase 1, ela era de 94,0% na renda baixa contra 83,9% na alta.
 3. As limitações dos dados da Fase 1 continuam valendo, como o autorrelato e o viés de acesso ao diagnóstico.
 
-## 11. Logging e monitoramento
+## 12. Logging e monitoramento
 
 Arquivo: `src/logs.py`
 
@@ -173,7 +217,7 @@ Cada geração é registrada no terminal, em formato legível, e em `reports/log
 
 **Motivo:** o enunciado pede monitoramento e logging. O formato JSON permite gerar as curvas de evolução sem interpretar texto. Os logs não são versionados, mas o histórico de cada geração também fica no JSON do experimento, que é.
 
-## 12. Testes automatizados
+## 13. Testes automatizados
 
 São 73 testes, executados com `pytest` em menos de 10 segundos, sem internet nem chave de acesso.
 
@@ -188,7 +232,7 @@ São 73 testes, executados com `pytest` em menos de 10 segundos, sem internet ne
 
 **Problema encontrado:** as mensagens finais do experimento não apareciam no log, porque `python -m` muda o nome do módulo para `__main__`. Foi corrigido, e há um teste para isso.
 
-## 13. Ambiente
+## 14. Ambiente
 
 **Decisão:** `venv` com `requirements-dev.txt`, em vez de Poetry ou Pipenv.
 
@@ -196,7 +240,7 @@ São 73 testes, executados com `pytest` em menos de 10 segundos, sem internet ne
 
 As explicações com LLM acrescentaram duas dependências a `requirements.txt`: `pydantic`, para validar os formatos, e `httpx`, para chamar a API.
 
-## 14. Explicações com LLM
+## 15. Explicações com LLM
 
 Pasta: `src/explicacao/`
 
