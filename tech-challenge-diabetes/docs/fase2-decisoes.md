@@ -1,10 +1,10 @@
 # Fase 2: o que foi feito e por quê
 
-Situação em 26/12/2026. O algoritmo genético (AG) roda do início ao fim e os dois primeiros experimentos estão salvos. A estrutura das explicações com LLM está pronta e testada, mas ainda não foi usada com uma LLM real. O que falta está no [plano de execução](fase2-plano.md).
+Situação em 01/01/2027. Os experimentos do algoritmo genético (AG) estão quase completos: 13 de 14, faltando a Random Forest. As explicações com LLM passaram pelo teste inicial com o Llama. O que falta está no [plano de execução](fase2-plano.md).
 
 **Algoritmo escolhido:** AG geracional com elitismo e codificação mista (real e binária). O motivo está na [seção 4](#4-algoritmo-genético-escolhido).
 
-**Resultado até aqui:** o AG reduziu o questionário de 21 para 15 perguntas, com o mesmo desempenho da Fase 1 na validação. O resultado vem de uma única semente e ainda precisa ser repetido.
+**Resultado até aqui:** na configuração `refinamento`, o AG reduziu o questionário de 21 para 14 a 16 perguntas, com o mesmo desempenho da Fase 1 na validação. Ele superou a busca aleatória nas 3 sementes. Falta confirmar no conjunto de teste.
 
 ## 1. Escolha do projeto
 
@@ -162,27 +162,40 @@ Arquivo: `src/otimizar.py`
 
 | Configuração | População | Mutação | Cruzamento | O que testa | Situação |
 |---|---|---|---|---|---|
-| `refinamento` | 10 | 5% | 90% | Muitas gerações, refinando boas soluções | A fazer |
-| `equilibrado` | 20 | 15% | 90% | Meio-termo | Feito, 1 semente |
-| `exploracao` | 40 | 30% | 70% | Diversidade, com poucas gerações | A fazer |
-| `aleatoria` | — | — | — | Referência sem evolução | Feito, 1 semente |
+| `refinamento` | 10 | 5% | 90% | Muitas gerações, refinando boas soluções | Feito, 3 sementes |
+| `equilibrado` | 20 | 15% | 90% | Meio-termo | Feito, 3 sementes |
+| `exploracao` | 40 | 30% | 70% | Diversidade, com poucas gerações | Feito, 3 sementes |
+| `aleatoria` | — | — | — | Referência sem evolução | Feito, 3 sementes |
 
 As três configurações do AG cobrem o mínimo de 3 experimentos exigido. A configuração `rapido`, com 20 avaliações, serve só para testar a instalação.
 
+Todas as execuções comparadas rodaram no mesmo computador. Os dois primeiros experimentos foram refeitos por isso: entre máquinas, o XGBoost dá resultados um pouco diferentes, e a busca pode seguir outro caminho.
+
 ## 11. Resultados até o momento
 
-XGBoost, semente 42, medido na validação (34.467 pacientes):
+XGBoost, média ± desvio padrão de 3 sementes:
 
-| Métrica | Fase 1 | Busca aleatória | AG `equilibrado` |
-|---|---|---|---|
-| Perguntas | 21 | 19 | **15** |
-| PR-AUC | 0,444 | 0,446 | 0,444 |
-| ROC-AUC | 0,820 | 0,822 | 0,820 |
-| Precisão com recall de 90% | 26,6% | 26,5% | 26,6% |
-| Alarmes falsos por 1.000 pacientes | 378 | 380 | 377 |
-| Fitness (validação cruzada) | 0,4231 | 0,4248 | **0,4261** |
+| Configuração | Fitness | PR-AUC (valid. cruzada) | Perguntas | PR-AUC (validação) | Alarmes falsos por 1.000 |
+|---|---|---|---|---|---|
+| Fase 1 | 0,4231 | 0,4331 | 21 | 0,4449 | 375 |
+| **AG `refinamento`** | **0,4273 ± 0,0001** | 0,4343 ± 0,0006 | **14,7 ± 1,2** | 0,4451 ± 0,0011 | 375 ± 2 |
+| AG `equilibrado` | 0,4258 ± 0,0002 | 0,4338 ± 0,0004 | 16,7 ± 0,6 | 0,4445 ± 0,0017 | 378 ± 3 |
+| Busca aleatória | 0,4249 ± 0,0006 | 0,4348 ± 0,0008 | 20,7 ± 0,6 | 0,4469 ± 0,0015 | 377 ± 2 |
+| AG `exploracao` | 0,4244 ± 0,0008 | 0,4325 ± 0,0018 | 17,0 ± 3,5 | 0,4434 ± 0,0018 | 378 ± 4 |
 
-**Perguntas retiradas pelo AG:** `Smoker`, `Fruits`, `Veggies`, `AnyHealthcare`, `Income` e `MentHlth`.
+**AG contra busca aleatória, na mesma semente:** `refinamento` venceu 3 de 3, `equilibrado` venceu 3 de 3 com margem menor, e `exploracao` perdeu as 3.
+
+**Regressão Logística** (1 semente, sem seleção de perguntas): o fitness foi de 0,4019 para 0,4029, e os alarmes falsos, de 386 para 390. Não houve ganho prático.
+
+### Candidato a modelo final
+
+Pelo critério proposto, de maior fitness, é o `refinamento` com semente 2: fitness de 0,4274 e **14 perguntas**. Saem histórico de AVC, atividade física, frutas, vegetais, cobertura de saúde, deixar de ir ao médico por custo e dias de saúde mental ruim.
+
+A diferença para as outras duas sementes de `refinamento` é mínima (0,4271 e 0,4273). O grupo deve confirmar o critério **antes** de abrir o conjunto de teste.
+
+### Perguntas mais estáveis
+
+Dez perguntas foram mantidas nas 9 execuções do AG: pressão alta, colesterol alto, doença cardíaca, consumo pesado de álcool, sexo, saúde geral, idade, renda, IMC e dias de saúde física ruim. Saúde mental foi a mais descartada, em 8 das 9, seguida de frutas, em 7.
 
 ### Como os experimentos são comparados
 
@@ -198,15 +211,16 @@ Arquivo: `src/comparar.py`. O resultado fica em [`reports/comparacao_ag.md`](../
 
 ### Como interpretar
 
-- **O ganho vem quase todo do questionário menor.** Dos 0,0029 de melhora no fitness em relação à Fase 1, a PR-AUC responde por menos de 0,0001.
-- **A busca aleatória teve PR-AUC um pouco maior, com 4 perguntas a mais.** O AG vence no critério combinado, não na capacidade de prever.
-- **O limiar mudou de 0,357 para 0,195** porque o AG escolheu um peso menor para os positivos (2,4). O score não é uma probabilidade e não deve ser comparado entre modelos.
-- **Uma pergunta retirada não é um fator sem importância clínica.** O modelo apenas não precisou dela, porque outras respostas trazem informação parecida.
+- **O AG é útil quando refina, e não quando explora.** Com 200 avaliações, `refinamento` faz 24 gerações e `exploracao`, só 5. Além disso, a mutação de 30% troca em média 6 das 21 perguntas de cada filho, o que tende a desfazer boas combinações.
+- **O ganho vem principalmente do questionário menor.** Dos 0,0042 de melhora do `refinamento` sobre a Fase 1, cerca de 0,0030 vêm das perguntas a menos e 0,0012, da PR-AUC.
+- **A busca aleatória prevê tão bem quanto o AG, mas não encurta o questionário.** Ela terminou com 20 ou 21 perguntas. O AG chegou ao mesmo nível de previsão com cerca de 6 a menos.
+- **O peso dos positivos mudou, e com ele o limiar.** O score não é uma probabilidade e não deve ser comparado entre modelos.
+- **Uma pergunta retirada não é um fator sem importância clínica.** O modelo apenas não precisou dela, porque outras respostas trazem informação parecida. O histórico de AVC é um exemplo.
 
 ### Limitações
 
-1. Há uma única semente por configuração. A diferença para a busca aleatória pode ser acaso.
-2. O efeito de retirar `Income` sobre a diferença de recall por renda ainda não foi medido. Na Fase 1, ela era de 94,0% na renda baixa contra 83,9% na alta.
+1. São 3 sementes por configuração. A vantagem do `refinamento` se repetiu em todas, mas isso não é um teste estatístico.
+2. A renda foi mantida, mas o efeito das perguntas retiradas sobre a diferença de recall por renda ainda não foi medido. Na Fase 1, ela era de 94,0% na renda baixa contra 83,9% na alta.
 3. As limitações dos dados da Fase 1 continuam valendo, como o autorrelato e o viés de acesso ao diagnóstico.
 
 ## 12. Logging e monitoramento

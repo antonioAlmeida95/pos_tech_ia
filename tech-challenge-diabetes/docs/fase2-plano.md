@@ -1,19 +1,19 @@
 # Fase 2: plano de execução
 
-Atualizado em 26/12/2026. **Entrega em 19/01/2027, com envio planejado para 18/01.** O que já foi feito está em [decisões da Fase 2](fase2-decisoes.md).
+Atualizado em 01/01/2027. **Entrega em 19/01/2027, com envio planejado para 18/01.** O que já foi feito está em [decisões da Fase 2](fase2-decisoes.md).
 
-O AG ficou pronto antes do previsto (05/01), e a estrutura da LLM também está adiantada. A folga vai para a repetição dos experimentos e para a avaliação das explicações.
+O AG ficou pronto antes do previsto (05/01), e a estrutura da LLM também está adiantada. A folga vai para a avaliação das explicações.
 
-**O que trava o andamento:** rodar os experimentos restantes (etapa 1) e executar as três LLMs (etapa 4).
+**O que trava o andamento:** rodar a Random Forest (etapa 1), confirmar o critério do modelo final (etapa 2) e fazer o teste inicial do GPT e do Claude (etapa 3).
 
 ## Resumo
 
 | # | Etapa | Período | Depende de | Situação |
 |---|---|---|---|---|
 | 0 | Revisão e decisões do grupo | 26/12 a 29/12 | — | Em andamento |
-| 1 | Experimentos do AG | 27/12 a 02/01 | 0 | 2 de 14 execuções |
+| 1 | Experimentos do AG | 27/12 a 02/01 | 0 | 13 de 14 execuções |
 | 2 | Comparação final no teste | 03/01 a 05/01 | 1 | A fazer |
-| 3 | Explicações com LLM | 26/12 a 07/01 | — | Estrutura pronta, falta o teste inicial com as LLMs |
+| 3 | Explicações com LLM | 26/12 a 07/01 | — | Teste inicial do Llama feito, faltam GPT e Claude |
 | 4 | Avaliação das explicações | 08/01 a 10/01 | 2 e 3 | A fazer |
 | 5 | API, Docker e monitoramento | 05/01 a 11/01 | 2 e 3 | A fazer |
 | 6 | Relatório e diagrama | 02/01 a 14/01 | Resultados de cada etapa | A fazer |
@@ -38,8 +38,9 @@ O grupo vai comparar Llama, GPT e Claude e escolher pelo resultado. Cada integra
 
 ## Etapa 1: experimentos do AG (27/12 a 02/01)
 
-- [ ] Completar o XGBoost: 4 configurações × 3 sementes = 12 execuções, das quais 2 já estão feitas.
-- [ ] Rodar Random Forest e Regressão Logística com `equilibrado`, uma vez cada.
+- [x] Completar o XGBoost: 4 configurações × 3 sementes = 12 execuções.
+- [x] Rodar a Regressão Logística com `equilibrado`.
+- [ ] Rodar a Random Forest com `equilibrado`.
 - [x] Criar `src/comparar.py`, que lê os JSON e gera tabela, média, variação e curvas de evolução.
 - [ ] Rodar `python -m src.comparar` ao final e versionar `reports/comparacao_ag.md` e as figuras.
 
@@ -56,7 +57,7 @@ python -m src.otimizar --modelo regressao_logistica --config equilibrado
 python -m src.otimizar --modelo random_forest --config equilibrado
 ```
 
-**Tempo:** cada execução do XGBoost levou cerca de 14 minutos com 2 núcleos. As 10 restantes somam cerca de 2h20 nesse ritmo. O tempo da Random Forest não foi medido: rodem antes com `--config rapido` e, se for lento demais, usem `--amostra 0.3`.
+**Tempo medido** em um Ryzen 7 5800X: de 5 a 9 minutos por execução do XGBoost e 2 minutos na Regressão Logística. Pelo teste `rapido`, a Random Forest deve levar cerca de 25 minutos.
 
 Se usarem `--amostra`, usem o mesmo valor em todas as execuções daquele modelo. O `comparar.py` recusa misturar condições diferentes.
 
@@ -64,7 +65,7 @@ Se usarem `--amostra`, usem o mesmo valor em todas as execuções daquele modelo
 
 ## Etapa 2: comparação final no teste (03/01 a 05/01)
 
-- [ ] Fixar por escrito o critério de escolha **antes** de abrir o teste. Sugestão: maior fitness entre todas as execuções do AG no XGBoost.
+- [ ] Confirmar o critério de escolha **antes** de abrir o teste. Proposta: maior fitness entre todas as execuções do AG no XGBoost. Por ela, o candidato é o `refinamento` com semente 2, de 14 perguntas.
 - [ ] Treinar o modelo escolhido, definir o limiar na validação e medir no teste uma única vez, ao lado do modelo da Fase 1.
 - [ ] Medir o recall por sexo e renda com `metricas_por_subgrupo`, nos dois modelos.
 - [ ] Salvar modelo, limiar e lista de perguntas em um arquivo.

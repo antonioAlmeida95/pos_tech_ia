@@ -203,7 +203,8 @@ def montar_relatorio(experimentos: list[dict], evolucao: dict[str, str], figura_
              "Gerado por `python -m src.comparar`. Não edite à mão: o arquivo é refeito a cada execução.", ""]
     if pendentes:
         nomes = ", ".join(f"`{m}` `{c}` s{s}" for m, c, s in pendentes)
-        texto += [f"**Resultado parcial: faltam {len(pendentes)} de {len(PLANEJADAS)} execuções planejadas.** {nomes}.", ""]
+        verbo = "falta" if len(pendentes) == 1 else "faltam"
+        texto += [f"**Resultado parcial: {verbo} {len(pendentes)} de {len(PLANEJADAS)} execuções planejadas.** {nomes}.", ""]
 
     texto += ["Valores em média ± desvio padrão entre sementes; sem desvio quando há uma só. As métricas de "
               "validação usam o limiar de recall de 90%. O conjunto de teste não foi usado.", ""]

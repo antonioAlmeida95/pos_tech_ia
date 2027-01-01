@@ -1,0 +1,196 @@
+{
+  "modelo": "xgboost",
+  "config": {
+    "nome": "aleatoria",
+    "avaliacoes": 200,
+    "semente": 1
+  },
+  "penalidade": 0.01,
+  "amostra": 1.0,
+  "segundos": 502.9,
+  "referencia_fase1": {
+    "parametros": {
+      "n_estimators": 200,
+      "learning_rate": 0.03,
+      "max_depth": 6,
+      "min_child_weight": 5,
+      "subsample": 1.0,
+      "colsample_bytree": 0.85,
+      "peso_positivos": 5.546971670465647
+    },
+    "fitness": 0.42312524336232693,
+    "pr_auc_cv": 0.43312524336232694,
+    "n_perguntas": 21,
+    "validacao": {
+      "acuracia": 0.6082919894391737,
+      "recall": 0.9000759878419453,
+      "precisao": 0.26748715632586234,
+      "f1": 0.4124124124124124,
+      "roc_auc": 0.8206107354638482,
+      "pr_auc": 0.44490308075673357,
+      "matriz_confusao": [
+        [
+          16228,
+          12975
+        ],
+        [
+          526,
+          4738
+        ]
+      ],
+      "limiar": 0.3603900671005249,
+      "alarmes_falsos_por_1000": 375.0
+    }
+  },
+  "melhor": {
+    "parametros": {
+      "n_estimators": 547,
+      "learning_rate": 0.03283813649803006,
+      "max_depth": 5,
+      "min_child_weight": 9.71267556490756,
+      "subsample": 0.939553796834159,
+      "colsample_bytree": 0.46333525323009883,
+      "reg_lambda": 10.487325385858657,
+      "gamma": 1.3129105004493435,
+      "peso_positivos": 1.2504958956140309
+    },
+    "features": [
+      "HighBP",
+      "HighChol",
+      "CholCheck",
+      "Smoker",
+      "Stroke",
+      "HeartDiseaseorAttack",
+      "PhysActivity",
+      "Fruits",
+      "Veggies",
+      "HvyAlcoholConsump",
+      "AnyHealthcare",
+      "NoDocbcCost",
+      "DiffWalk",
+      "Sex",
+      "GenHlth",
+      "Age",
+      "Education",
+      "Income",
+      "BMI",
+      "MentHlth",
+      "PhysHlth"
+    ],
+    "fitness": 0.4255749281559271,
+    "pr_auc_cv": 0.43557492815592713,
+    "n_perguntas": 21,
+    "validacao": {
+      "acuracia": 0.6080308701076392,
+      "recall": 0.9000759878419453,
+      "precisao": 0.2673513147500282,
+      "f1": 0.41225093535195334,
+      "roc_auc": 0.8218885889123062,
+      "pr_auc": 0.44816442715759197,
+      "matriz_confusao": [
+        [
+          16219,
+          12984
+        ],
+        [
+          526,
+          4738
+        ]
+      ],
+      "limiar": 0.11312075704336166,
+      "alarmes_falsos_por_1000": 375.0
+    }
+  },
+  "historico": [
+    {
+      "geracao": 0,
+      "avaliacoes": 20,
+      "melhor": 0.4246536806643957,
+      "media": 0.3576606078364476,
+      "pior": 0.20693522418434956,
+      "pr_auc_cv": 0.4337012997120147,
+      "n_perguntas": 19
+    },
+    {
+      "geracao": 1,
+      "avaliacoes": 40,
+      "melhor": 0.4246536806643957,
+      "media": 0.37958091776320113,
+      "pior": 0.3170830282745425,
+      "pr_auc_cv": 0.4337012997120147,
+      "n_perguntas": 19
+    },
+    {
+      "geracao": 2,
+      "avaliacoes": 60,
+      "melhor": 0.4246536806643957,
+      "media": 0.37284592499900227,
+      "pior": 0.2901750475995506,
+      "pr_auc_cv": 0.4337012997120147,
+      "n_perguntas": 19
+    },
+    {
+      "geracao": 3,
+      "avaliacoes": 80,
+      "melhor": 0.4246536806643957,
+      "media": 0.3731625671308529,
+      "pior": 0.27524282878199713,
+      "pr_auc_cv": 0.4337012997120147,
+      "n_perguntas": 19
+    },
+    {
+      "geracao": 4,
+      "avaliacoes": 100,
+      "melhor": 0.4246536806643957,
+      "media": 0.3705477911873772,
+      "pior": 0.25983895438918697,
+      "pr_auc_cv": 0.4337012997120147,
+      "n_perguntas": 19
+    },
+    {
+      "geracao": 5,
+      "avaliacoes": 120,
+      "melhor": 0.42515003061357304,
+      "media": 0.3717563252983489,
+      "pior": 0.2946387444786374,
+      "pr_auc_cv": 0.4346738401373826,
+      "n_perguntas": 20
+    },
+    {
+      "geracao": 6,
+      "avaliacoes": 140,
+      "melhor": 0.4255749281559271,
+      "media": 0.39076069195151664,
+      "pior": 0.29619861863679847,
+      "pr_auc_cv": 0.43557492815592713,
+      "n_perguntas": 21
+    },
+    {
+      "geracao": 7,
+      "avaliacoes": 160,
+      "melhor": 0.4255749281559271,
+      "media": 0.37032610880415345,
+      "pior": 0.2847894102814328,
+      "pr_auc_cv": 0.43557492815592713,
+      "n_perguntas": 21
+    },
+    {
+      "geracao": 8,
+      "avaliacoes": 180,
+      "melhor": 0.4255749281559271,
+      "media": 0.36329652971142806,
+      "pior": 0.2195710516932754,
+      "pr_auc_cv": 0.43557492815592713,
+      "n_perguntas": 21
+    },
+    {
+      "geracao": 9,
+      "avaliacoes": 200,
+      "melhor": 0.4255749281559271,
+      "media": 0.3669514767552173,
+      "pior": 0.2535203003489283,
+      "pr_auc_cv": 0.43557492815592713,
+      "n_perguntas": 21
+    }
+  ]
+}

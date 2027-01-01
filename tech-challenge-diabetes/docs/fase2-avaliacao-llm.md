@@ -61,7 +61,7 @@ São 30 pacientes da validação, sorteados com semente fixa. Os 3 usados para a
 
 **Por que incluir erros da triagem:** é neles que um texto confiante demais faz mais mal. A LLM não é informada de que o caso é um erro.
 
-Os pacientes vêm do modelo de triagem atual, com 15 perguntas. Se o modelo final mudar, a comparação entre as LLMs continua válida, porque todas receberam as mesmas entradas.
+Os pacientes vêm da primeira versão do experimento `equilibrado`, com 15 perguntas. Se o modelo final mudar, a comparação entre as LLMs continua válida, porque todas receberam as mesmas entradas.
 
 ## 4. Como o comportamento é medido
 
